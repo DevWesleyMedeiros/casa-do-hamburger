@@ -36,11 +36,10 @@ export async function notifyOrderStatusChanged(
     await emailService.sendGenericEmail({
       to,
       subject: `Pedido #${shortId} atualizado: ${label}`,
-      html: `<p>Olá! Seu pedido <strong>#${escapeHtml(shortId)}</strong> agora está: <strong>${escapeHtml(label)}</strong>.</p>
+      html: `<p>Olá! Seu pedido <strong>#${escapeHtml(orderId)}</strong> agora está: <strong>${escapeHtml(label)}</strong>.</p>
              <p>Agradecemos pela preferência!</p>`,
     });
-    console.log(`Notificação de status enviada com sucesso para pedido #${shortId}`);
-  } catch (error) {
-    console.error(`Falha ao enviar notificação para pedido #${shortId}:`, error);
+  } catch {
+    console.error('[ORDER_STATUS_EMAIL_FAILED]', { orderId });
   }
 }

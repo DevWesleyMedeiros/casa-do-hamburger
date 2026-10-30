@@ -129,11 +129,6 @@ export const OrderServiceItems = {
       to: order.user.email,
       orderId,
       status: nextStatus,
-    }).catch((err) => {
-      console.error(
-        `[order.service] Falha ao notificar mudança de status do pedido ${orderId}:`,
-        err,
-      );
     });
 
     return toOrderDTO({
@@ -178,10 +173,6 @@ export const OrderServiceItems = {
       to: order.user.email,
       orderId,
       status: 'CANCELLED',
-    }).catch((err) => {
-      console.error(
-        `[order.service] falha ao notificar cancelamento do pedido ${orderId}, ${err})`,
-      );
     });
     return toOrderDTO({
       ...update,

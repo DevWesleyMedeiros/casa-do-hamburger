@@ -177,6 +177,13 @@ estado confirmado. RF-37: apresentação converte centavos em reais dividindo po
 `docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md`; persistência/concorrência real e E2E
 pendentes por ausência de banco descartável. Não promover selos com base apenas em mocks.
 
+RF-39 (estabilidade de 30/10/2026): a notificação usa o e-mail do proprietário
+consultado pelo servidor, após confirmação da escrita/auditoria. O corpo identifica
+o pedido completo e o status; conflitos, transições inválidas e falhas de gravação
+não enviam sucesso. Falha de envio é best-effort, não reverte o pedido confirmado
+e registra somente código fixo/ID do pedido, sem erro bruto do SDK ou destinatário.
+Não há fila, garantia de entrega, retry persistente ou configuração Resend alterada.
+
 | ID | Requisito | Status |
 | --- | --- | --- |
 | RF-32 | O sistema deve permitir converter um carrinho em um pedido (`Order`) | 🟢 |
