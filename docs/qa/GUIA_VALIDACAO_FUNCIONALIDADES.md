@@ -187,6 +187,34 @@ Cada bloco abaixo deve permanecer independente. Marcar somente com evidência re
 
 ## E. Evidências e checkpoint
 
+### Recuperação — TEST-AUTH-001
+
+- [x] Comportamento principal validado em mocks/DOM.
+- [x] Cenários de erro de configuração/transporte/token inválido verificados com mocks.
+- [x] Segurança de link/hash/log e elegibilidade verificadas em unitários.
+- [ ] Persistência, expiração/uso único e login reais validados.
+- [x] Frontend validado em DOM.
+- [ ] Responsividade verificada no navegador.
+- [x] Testes automatizados selecionados executados.
+- [x] Regras de negócio atualizadas.
+- [x] Evidências registradas.
+- [ ] Commit realizado (consultar registro final de commits).
+
+30/10/2026: backend `bun --no-env-file run test -- src/tests/unit/passwordReset.test.ts src/tests/unit/emailOutput.test.ts`:
+**13/13 aprovados**. Frontend `bun --no-env-file run test:run -- src/pages/forgotPassword/PasswordRecovery.test.tsx`:
+**3/3 aprovados**. Repositórios e envio substituídos; nenhuma conexão PostgreSQL/Resend.
+Testes verificam link/hash/30 minutos, contas inelegíveis, origem inválida antes de
+substituir token, proibição de fallback/HTTP em produção, falha de envio sem erro
+bruto, bcrypt e resultado de consumo inválido. DOM verifica token da URL, erro,
+nova solicitação e navegação após confirmação. Consumo único, expiração real,
+rollback e login novo/antigo precisam das integrações existentes em banco seguro.
+Releitura `deletedAt` no repository foi inspecionada; não é prova de execução SQL.
+
+As restrições de remetente/destinatário são externas:
+[documentação oficial Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
+Sem acesso operacional autorizado, não foi confirmado se o domínio real está
+verificado. Não declarar essa configuração resolvida ou contornar o provedor.
+
 Ambiente inicial: Windows, PowerShell, Node 24.21.0, Bun 1.4.2; 30/10/2026.
 Working tree inicialmente limpo; branch solicitada já ativa. Sem banco descartável
 confirmado pelo mantenedor. Não executados migrations, testes reais de persistência,

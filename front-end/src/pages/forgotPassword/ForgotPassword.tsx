@@ -24,16 +24,12 @@ export const ForgotPassword = () => {
   const onSubmit = useCallback(async (data: ForgotPasswordInput) => {
     try {
       await forgotPassword.create({ email: data.email });
-    } catch (error: unknown) {
-      // RN-AUTH-15: NÃO diferenciamos a mensagem por status code aqui
-      // Se checássemos statusCode === 404 pra exibir erro, estaríamos
-      // recriando a mesma falha de enumeração de usuário no login. Só registramos para observabilidade interna.
-      console.error('[ForgotPassword] Falha na requisição:', error);
-    } finally {
-      // RN-AUTH-15: mesma mensagem no front, independentemente do resultado real do backend
       toast.success(
         'Se o e-mail informado estiver cadastrado, você receberá um link de redefinição em instantes.',
       );
+    } catch {
+      // Erro de transporte/limite não revela existência da conta e não deve parecer sucesso.
+      toast.error('Não foi possível solicitar a redefinição. Aguarde e tente novamente.');
     }
   }, []);
 

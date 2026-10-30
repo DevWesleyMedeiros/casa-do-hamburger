@@ -102,6 +102,15 @@ Servir como **boilerplate mestre** para qualquer aplicação futura no modelo *c
 
 ### 3.1 Módulo de Autenticação e Conta
 
+Estabilidade de RF-09/56/57 (30/10/2026, em validação): o link deve usar somente
+a origem HTTP(S) válida de FRONTEND_URL, com HTTPS obrigatório em produção e
+destino `/reset-password`. Validar configuração antes de substituir tokens ativos.
+Contas desativadas permanecem inelegíveis também na releitura transacional.
+Resposta de recuperação aceita continua genérica para conta elegível, inexistente
+ou Google; falha de transporte/limite na UI mostra erro genérico, sem sucesso falso.
+Logs de falha de envio usam código fixo sem token ou erro bruto do provedor.
+Mocks/DOM e limitações estão no Guia de Validação; selos permanecem em validação.
+
 | ID | Requisito | Status |
 | --- | --- | --- |
 | RF-01 | O sistema deve permitir cadastro de novo usuário com nome, e-mail e senha | 🟢 |
