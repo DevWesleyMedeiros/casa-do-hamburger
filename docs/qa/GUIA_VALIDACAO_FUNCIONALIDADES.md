@@ -166,7 +166,7 @@ simulado; destinatário autorizado para teste real opcional.
 Aprovação: notificação posterior à confirmação, destinatário correto e falha de
 envio sem rollback do pedido. Mocks não comprovam recebimento no Resend.
 
-## D. Checklist de aprovação por funcionalidade
+## D. Checklists e evidências por funcionalidade
 
 Cada bloco abaixo deve permanecer independente. Marcar somente com evidência real.
 
@@ -178,14 +178,14 @@ Cada bloco abaixo deve permanecer independente. Marcar somente com evidência re
 - [x] Cenários de erro HTTP 409/422/500 verificados em DOM.
 - [ ] Segurança e autorização verificadas na API real.
 - [ ] Persistência validada em PostgreSQL.
-- [x] Frontend validado em testes DOM de cards/filtros/confirmacão.
+- [x] Frontend validado em testes DOM de cards/filtros/confirmação.
 - [ ] Responsividade verificada no navegador.
 - [x] Testes automatizados selecionados executados.
 - [x] Regras de negócio atualizadas.
 - [x] Evidências automatizadas registradas.
-- [ ] Commit realizado (consultar registro final de commits).
+- [x] Commit realizado: `fb1d1fb`.
 
-## E. Evidências e checkpoint
+### Evidências complementares
 
 ### Regressão de sessão montada — TEST-ORDERS-002
 
@@ -204,6 +204,11 @@ da geração de origem. O teste verifica retirada dos cards, ausência de feedba
 tardio e remoção do cache antigo. Regressão completa frontend após a correção:
 **49/49 aprovados**, nove arquivos, `bun --no-env-file run test:run`.
 As duas falhas intermediárias foram corrigidas; não foram suprimidas expectativas.
+
+- [x] Troca de sessão e resposta tardia validadas em DOM.
+- [x] Cache, feedback e observers verificados no cenário automatizado.
+- [x] Regras e ADR-0004 atualizadas; commit `de60165`.
+- [ ] Jornada real, persistência e responsividade verificadas pelo mantenedor.
 
 ### Regressão administrativa de acessibilidade
 
@@ -227,7 +232,7 @@ chunk maior que 500 kB. Typecheck E2E aprovado; jornadas E2E não executadas.
 - [x] Testes automatizados selecionados executados.
 - [x] Regras de negócio atualizadas.
 - [x] Evidências registradas.
-- [ ] Commit realizado (consultar registro final de commits).
+- [x] Commit realizado: `dafc004`.
 
 30/10/2026: `bun --no-env-file run test -- src/tests/unit/orderNotifications.test.ts src/tests/unit/orderStateMachine.test.ts src/tests/unit/emailOutput.test.ts`:
 **26/26 aprovados**. Os 12 casos novos de notificação exercitam os dois caminhos
@@ -252,7 +257,7 @@ sem mudar arquivos de configuração nem emitir artefatos de teste.
 - [x] Testes automatizados selecionados executados.
 - [x] Regras de negócio atualizadas.
 - [x] Evidências registradas.
-- [ ] Commit realizado (consultar registro final de commits).
+- [x] Commit realizado: `a9fd249`.
 
 30/10/2026: backend `bun --no-env-file run test -- src/tests/unit/audit.test.ts src/tests/unit/auditQuery.test.ts`:
 **21/21 aprovados**. Frontend `bun --no-env-file run test:run -- src/pages/admin/AuditLogs.test.tsx`:
@@ -277,7 +282,7 @@ Mocks confirmam construção/seleção e propagação de erros; não comprovam r
 - [x] Testes automatizados selecionados executados.
 - [x] Regras de negócio atualizadas.
 - [x] Evidências registradas.
-- [ ] Commit realizado (consultar registro final de commits).
+- [x] Commit realizado: `c35ad11`.
 
 30/10/2026: backend `bun --no-env-file run test -- src/tests/unit/passwordReset.test.ts src/tests/unit/emailOutput.test.ts`:
 **13/13 aprovados**. Frontend `bun --no-env-file run test:run -- src/pages/forgotPassword/PasswordRecovery.test.tsx`:
@@ -294,13 +299,48 @@ As restrições de remetente/destinatário são externas:
 Sem acesso operacional autorizado, não foi confirmado se o domínio real está
 verificado. Não declarar essa configuração resolvida ou contornar o provedor.
 
+## E. Evidências e checkpoint
+
 Ambiente inicial: Windows, PowerShell, Node 24.21.0, Bun 1.4.2; 30/10/2026.
 Working tree inicialmente limpo; branch solicitada já ativa. Sem banco descartável
 confirmado pelo mantenedor. Não executados migrations, testes reais de persistência,
 E2E, envio real de e-mail, login Google real, screenshots novas ou deploy.
 
-Execução inicial: unitários backend e Vitest frontend iniciados antes das alterações;
-resultados e diagnóstico serão registrados após conclusão. Não representam aprovação.
+Execução inicial antes das alterações: backend não executou testes por EPERM no
+cache temporário do sandbox; fora dele as suítes selecionadas passaram. Frontend
+registrou 8 falhas em 39 testes: sete relacionadas à conversão monetária e uma
+à semântica de loading administrativo. Todas foram corrigidas, preservando os testes.
+
+### Resultado consolidado de 30/10/2026
+
+Markdown dos documentos editados aprovado pelo parser Prettier local; destinos
+dos links dos novos guia/relatórios conferidos, sem instalar dependências.
+
+| Verificação                                            | Resultado efetivo                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Backend `bun --no-env-file run test -- src/tests/unit` | 107/107, 12 arquivos, aprovado                                           |
+| Frontend `bun --no-env-file run test:run`              | 49/49, nove arquivos, aprovado                                           |
+| Backend `bun --no-env-file run build`                  | Aprovado                                                                 |
+| Typecheck de testes backend                            | Aprovado (`tsc --noEmit -p tsconfig.vitest.json --rootDir .`)            |
+| Frontend `bun --no-env-file run build`                 | Aprovado fora do sandbox; aviso de bundle >500 kB                        |
+| Frontend `bun --no-env-file run test:e2e:typecheck`    | Aprovado; não executa jornadas                                           |
+| Raiz `bun --no-env-file run check:tooling`             | Aprovado                                                                 |
+| `node scripts/quality-gate.mjs --scope all`            | Aprovado manualmente e pelos hooks dos commits                           |
+| Integração/E2E/persistência real                       | Bloqueados por ausência de banco descartável, confirmada pelo mantenedor |
+| Browser/manual/Resend/Firebase reais                   | Não executados; pendentes de ambiente e validação do mantenedor          |
+
+| Commit    | Etapa                                                |
+| --------- | ---------------------------------------------------- |
+| `fb1d1fb` | Pedidos, cards e moeda                               |
+| `c35ad11` | Recuperação e reset                                  |
+| `a9fd249` | Auditoria                                            |
+| `dafc004` | Cancelamento/notificação                             |
+| `e411940` | Regressão de loading acessível                       |
+| `de60165` | Isolamento de tela montada/troca de sessão, ADR-0004 |
+
+O commit documental final tem assunto `docs(qa): record stability checkpoint and validation blockers`;
+seu hash deve ser consultado no histórico após a criação. Sem push, merge ou deploy.
+Revisão local de segurança/React não equivale a revisão independente ou CI aprovada.
 
 ### Correção de pedidos — 30/10/2026
 
