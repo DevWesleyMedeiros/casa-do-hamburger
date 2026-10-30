@@ -187,6 +187,17 @@ Cada bloco abaixo deve permanecer independente. Marcar somente com evidência re
 
 ## E. Evidências e checkpoint
 
+### Regressão administrativa de acessibilidade
+
+A regressão completa após as quatro correções aprovou **107/107 unitários backend**
+(`bun --no-env-file run test -- src/tests/unit`, 12 arquivos). Frontend aprovou
+47/48; o caso remanescente já falhava antes das alterações: o loading de analytics
+era uma região comum, sem semântica de status esperada pelo teste e pelo leitor de
+tela. Acrescentado `role="status"` ao elemento existente, sem mudar layout, API,
+testes ou configurações. Repetição de `bun --no-env-file run test:run`:
+**48/48 aprovados**, nove arquivos. Build frontend aprovado, mantendo aviso de
+chunk maior que 500 kB. Typecheck E2E aprovado; jornadas E2E não executadas.
+
 ### Cancelamento/notificações — TEST-NOTIFY-001
 
 - [x] Comportamento principal validado em mocks.

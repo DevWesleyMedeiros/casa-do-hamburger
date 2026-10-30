@@ -176,7 +176,11 @@ export function Analytics() {
         {query.isFetching && data ? ' · Atualizando…' : ''}
       </p>
       {query.isPending && (
-        <section aria-label="Carregando analytics" className="grid gap-4 sm:grid-cols-3">
+        <section
+          role="status"
+          aria-label="Carregando analytics"
+          className="grid gap-4 sm:grid-cols-3"
+        >
           <span className="sr-only">Carregando analytics…</span>
           {[1, 2, 3].map((key) => (
             <div key={key} className="h-28 rounded-xl bg-slate-800 motion-safe:animate-pulse" />
