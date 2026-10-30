@@ -237,6 +237,13 @@ pendentes por ausência de banco descartável. Não promover selos com base apen
 
 #### Contrato RF-45 — auditoria administrativa
 
+Estabilidade (30/10/2026, em validação): atualizar auditoria deve voltar à primeira
+página, descartar cursores antigos, preservar filtros e consultar registros novos
+mesmo havendo cache recente. Não inferir ausência de eventos recentes com base em
+uma página posterior. A migration `20261029203000_add_admin_audit_log` existe;
+sua aplicação no ambiente operacional não foi comprovada nesta execução.
+Evidências de consulta/DOM e bloqueio de persistência real estão no Guia de Validação.
+
 - Persistir `PRODUCT_CREATED`, `PRODUCT_DELETED`, `ORDER_STATUS_CHANGED` e
   `ORDER_CANCELLED`; cancelamento administrativo gera apenas o último evento.
   Cancelamento pelo cliente não é ação administrativa. Edição de produto continua

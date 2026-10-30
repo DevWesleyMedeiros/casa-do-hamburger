@@ -187,6 +187,31 @@ Cada bloco abaixo deve permanecer independente. Marcar somente com evidência re
 
 ## E. Evidências e checkpoint
 
+### Auditoria — TEST-AUDIT-001
+
+- [x] Consulta e apresentação validadas com mocks/DOM.
+- [x] Filtros, cursor, erro e nova tentativa verificados em testes.
+- [x] Restrição de UI, 403 e isolamento de sessão verificados em DOM; API real pendente.
+- [ ] Persistência/reinício/rollback validados em PostgreSQL.
+- [x] Frontend validado em DOM.
+- [ ] Responsividade verificada no navegador.
+- [x] Testes automatizados selecionados executados.
+- [x] Regras de negócio atualizadas.
+- [x] Evidências registradas.
+- [ ] Commit realizado (consultar registro final de commits).
+
+30/10/2026: backend `bun --no-env-file run test -- src/tests/unit/audit.test.ts src/tests/unit/auditQuery.test.ts`:
+**21/21 aprovados**. Frontend `bun --no-env-file run test:run -- src/pages/admin/AuditLogs.test.tsx`:
+**6/6 aprovados**. Um primeiro ensaio do novo teste clicou no botão ainda desabilitado
+durante a consulta; corrigida a espera pelo estado habilitado, sem relaxar expectativas.
+Correção: Atualizar retorna à página inicial, descarta cursor e reconsulta cache fresh
+preservando filtros. Valores BRL foram corrigidos junto de pedidos.
+Migration, SQL de consulta, DTO, `requireAuth`/`requiredAdmin`, `private, no-store`,
+callbacks transacionais e invalidações de criação/exclusão/status foram inspecionados.
+Não foi comprovado se a migration existe no banco operacional ou se essa era a causa
+da falha relatada. Não executar migrations para tentar corrigir ambiente desconhecido.
+Mocks confirmam construção/seleção e propagação de erros; não comprovam rollback SQL.
+
 ### Recuperação — TEST-AUTH-001
 
 - [x] Comportamento principal validado em mocks/DOM.
