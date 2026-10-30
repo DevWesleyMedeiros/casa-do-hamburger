@@ -187,6 +187,24 @@ Cada bloco abaixo deve permanecer independente. Marcar somente com evidência re
 
 ## E. Evidências e checkpoint
 
+### Regressão de sessão montada — TEST-ORDERS-002
+
+Pré-requisitos manuais: duas contas sintéticas, API lenta e tela `/pedidos` aberta.
+Inicie alteração como admin A, saia/entre como B antes da resposta e mantenha a
+tela montada. A listagem de A deve desaparecer imediatamente; ao liberar a resposta
+antiga, nenhum card, toast ou cache de A pode reaparecer. Confirme catálogo público
+preservado e pedidos de B isolados. Repetir para erro tardio/cancelamento e refoco.
+Validação manual pelo mantenedor permanece pendente.
+
+O teste DOM novo reproduziu duas falhas antes da correção: observer de perfil
+desconectado após remover a query `me`, mantendo cards antigos; depois, callback
+de mutation relia a geração nova e exibia toast de erro antigo. Agora a limpeza
+preserva/zera a query observada de perfil e as mutations usam variáveis/contexto
+da geração de origem. O teste verifica retirada dos cards, ausência de feedback
+tardio e remoção do cache antigo. Regressão completa frontend após a correção:
+**49/49 aprovados**, nove arquivos, `bun --no-env-file run test:run`.
+As duas falhas intermediárias foram corrigidas; não foram suprimidas expectativas.
+
 ### Regressão administrativa de acessibilidade
 
 A regressão completa após as quatro correções aprovou **107/107 unitários backend**

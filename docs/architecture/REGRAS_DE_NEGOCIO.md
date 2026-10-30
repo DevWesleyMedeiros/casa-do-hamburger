@@ -177,6 +177,12 @@ estado confirmado. RF-37: apresentação converte centavos em reais dividindo po
 `docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md`; persistência/concorrência real e E2E
 pendentes por ausência de banco descartável. Não promover selos com base apenas em mocks.
 
+RNF-10/RN-ORDER-06 (30/10/2026): troca de sessão com tela montada deve retirar
+imediatamente pedidos anteriores. Preservar o observador de perfil com conteúdo
+zerado, cancelar requisições e remover os demais caches privados. Mutations
+capturam chave e geração de origem em contexto imutável; callbacks antigos não
+aplicam feedback/cache na sessão nova. Regressão DOM e decisão na ADR-0004 revisada.
+
 RF-39 (estabilidade de 30/10/2026): a notificação usa o e-mail do proprietário
 consultado pelo servidor, após confirmação da escrita/auditoria. O corpo identifica
 o pedido completo e o status; conflitos, transições inválidas e falhas de gravação

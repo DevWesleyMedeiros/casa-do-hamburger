@@ -15,6 +15,10 @@ import { sessionRequests } from '../../shared/services/sessionRequests';
 const FILTER_ITEMS = ['Pendentes', 'Preparando', 'Pronto', 'Cancelados', 'Entregue'] as const;
 
 type FilterItem = (typeof FILTER_ITEMS)[number];
+type OrderMutationContext = {
+  generation: number;
+  ordersKey: ReturnType<typeof queryKeys.ordersFor>;
+};
 
 const FILTER_STATUS_MAP: Record<FilterItem, OrderStatus | null> = {
   Pendentes: 'PENDING',
@@ -34,9 +38,19 @@ export const Pedidos = () => {
   const generation = sessionRequests.generation();
   const mutationLock = useRef(false);
 
-  const settleMutation = async () => {
+  const beginMutation = (variables: { generation: number }): OrderMutationContext => {
+    sessionRequests.assertCurrent(variables.generation);
+    return { generation: variables.generation, ordersKey: queryKeys.ordersFor(user?.id, isAdmin) };
+  };
+
+  const settleMutation = async (
+    _data: unknown,
+    _error: unknown,
+    _variables: unknown,
+    context?: OrderMutationContext,
+  ) => {
     try {
-      if (generation !== sessionRequests.generation()) return;
+      if (context?.generation !== sessionRequests.generation()) return;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.orders }),
         queryClient.invalidateQueries({ queryKey: queryKeys.analytics }),
@@ -47,8 +61,12 @@ export const Pedidos = () => {
     }
   };
 
-  const showMutationError = (error: unknown) => {
-    if (generation !== sessionRequests.generation()) return;
+  const showMutationError = (
+    error: unknown,
+    _variables: unknown,
+    context?: OrderMutationContext,
+  ) => {
+    if (context?.generation !== sessionRequests.generation()) return;
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     const messages: Record<number, string> = {
       401: 'Sessão expirada. Faça login novamente.',
@@ -74,21 +92,25 @@ export const Pedidos = () => {
 
   // mutation para atualizar status do order
   const statusMutation = useMutation({
-    mutationFn: ({ orderId, status }: { orderId: string; status: OrderStatus }) => {
-      sessionRequests.assertCurrent(generation);
+    onMutate: beginMutation,
+    mutationFn: ({
+      orderId,
+      status,
+      generation: requestGeneration,
+    }: {
+      orderId: string;
+      status: OrderStatus;
+      generation: number;
+    }) => {
+      sessionRequests.assertCurrent(requestGeneration);
       return orderSeriviceApi.updateOrderStatus(orderId, status);
     },
 
-    onSuccess: (updatedOrder) => {
-      if (generation !== sessionRequests.generation()) return;
-      queryClient.setQueryData(
-        queryKeys.ordersFor(user?.id, isAdmin),
-        (currentOrders: Order[] = []) => {
-          return currentOrders.map((order) =>
-            order.id === updatedOrder.id ? updatedOrder : order,
-          );
-        },
-      );
+    onSuccess: (updatedOrder, _variables, context) => {
+      if (context?.generation !== sessionRequests.generation()) return;
+      queryClient.setQueryData(context.ordersKey, (currentOrders: Order[] = []) => {
+        return currentOrders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order));
+      });
 
       toast.success('Status atualizado com sucesso');
     },
@@ -99,21 +121,25 @@ export const Pedidos = () => {
 
   // mutation para cancelar order
   const cancelMutation = useMutation({
-    mutationFn: (orderId: string) => {
-      sessionRequests.assertCurrent(generation);
+    onMutate: beginMutation,
+    mutationFn: ({
+      orderId,
+      generation: requestGeneration,
+    }: {
+      orderId: string;
+      generation: number;
+    }) => {
+      sessionRequests.assertCurrent(requestGeneration);
       return orderSeriviceApi.cancelOrder(orderId);
     },
 
-    onSuccess: (cancelledOrder) => {
-      if (generation !== sessionRequests.generation()) return;
-      queryClient.setQueryData(
-        queryKeys.ordersFor(user?.id, isAdmin),
-        (currentOrders: Order[] = []) => {
-          return currentOrders.map((order) =>
-            order.id === cancelledOrder.id ? cancelledOrder : order,
-          );
-        },
-      );
+    onSuccess: (cancelledOrder, _variables, context) => {
+      if (context?.generation !== sessionRequests.generation()) return;
+      queryClient.setQueryData(context.ordersKey, (currentOrders: Order[] = []) => {
+        return currentOrders.map((order) =>
+          order.id === cancelledOrder.id ? cancelledOrder : order,
+        );
+      });
 
       toast.success('Pedido cancelado com sucesso');
     },
@@ -136,13 +162,14 @@ export const Pedidos = () => {
     if (mutationLock.current || statusMutation.isPending || cancelMutation.isPending) return;
     mutationLock.current = true;
     if (status === 'CANCELLED') {
-      cancelMutation.mutate(orderId);
+      cancelMutation.mutate({ orderId, generation });
       return;
     }
 
     statusMutation.mutate({
       orderId,
       status,
+      generation,
     });
   };
 

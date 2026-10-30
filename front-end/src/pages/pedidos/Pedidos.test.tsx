@@ -9,6 +9,7 @@ import { Pedidos } from './Pedidos';
 import { api } from '../../shared/services/api/ApiConfig';
 import { queryKeys } from '../../constant/queryKeys';
 import { sessionRequests } from '../../shared/services/sessionRequests';
+import { establishSession } from '../../shared/services/session';
 import type { Order } from '../../types/Order';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -111,3 +112,38 @@ it.each([409, 422, 500])(
     expect(toast.success).not.toHaveBeenCalled();
   },
 );
+
+it('descarta resultado e feedback de mutation anterior ao trocar de sessão', async () => {
+  let release!: () => void;
+  let switched = false;
+  api.defaults.adapter = async (config) => {
+    if (config.method === 'patch') {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return response(config, { ...order, status: 'PREPARING' });
+    }
+    return response(config, switched ? [] : [order]);
+  };
+  setup();
+  const previousKey = queryKeys.ordersFor('admin', true);
+  fireEvent.change(await screen.findByRole('combobox'), { target: { value: 'PREPARING' } });
+  await waitFor(() => expect(release).toBeDefined());
+  switched = true;
+  await act(async () => {
+    await establishSession(client, {
+      id: 'other',
+      name: 'Outro cliente',
+      email: 'other@example.invalid',
+      admin: false,
+      provider: 'LOCAL',
+      avatarUrl: null,
+    });
+  });
+  await screen.findByText('Nenhum pedido encontrado.');
+  await act(async () => release());
+  expect(client.getQueryData(previousKey)).toBeUndefined();
+  expect(toast.success).not.toHaveBeenCalled();
+  expect(toast.error).not.toHaveBeenCalled();
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+});
