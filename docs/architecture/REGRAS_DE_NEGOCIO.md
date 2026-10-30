@@ -158,6 +158,16 @@ Servir como **boilerplate mestre** para qualquer aplicação futura no modelo *c
 
 ### 3.4 Módulo de Pedidos (Orders)
 
+Atualização de estabilidade (30/10/2026, em validação): RF-35/38 e US-07 exigem
+seletor limitado às próximas transições, estados terminais somente leitura,
+bloqueio de mutations simultâneas na tela e feedback após confirmação da API.
+Erro Axios deve gerar mensagem (incluindo 409/422) e revalidar pedidos e caches
+administrativos. O card só muda com resposta confirmada; filtros acompanham o
+estado confirmado. RF-37: apresentação converte centavos em reais dividindo por
+100, sem mudar entrada/persistência. Testes DOM/unitários registrados no
+`docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md`; persistência/concorrência real e E2E
+pendentes por ausência de banco descartável. Não promover selos com base apenas em mocks.
+
 | ID | Requisito | Status |
 | --- | --- | --- |
 | RF-32 | O sistema deve permitir converter um carrinho em um pedido (`Order`) | 🟢 |

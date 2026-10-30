@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 import { ICON_CONFIG } from '../../constant/iconConfig';
 import { formatCurrency } from '../../shared/utils/currency';
 import type { Order, OrderStatus } from '../../types/Order';
-import { ORDER_STATUS_LABELS } from '../../types/Order';
+import { ORDER_STATUS_LABELS, ORDER_TRANSITIONS } from '../../types/Order';
 
 type CardPedidosProps = {
   order: Order;
   isAdmin?: boolean;
+  isUpdating?: boolean;
   onStatusChange?: (orderId: string, status: OrderStatus) => void;
 };
 
@@ -63,22 +64,25 @@ const StatusBadge = ({ status }: { status: OrderStatus }) => (
 type StatusSelectProps = {
   orderId: string;
   status: OrderStatus;
+  disabled: boolean;
   onChange?: (orderId: string, status: OrderStatus) => void;
 };
 
-const StatusSelect = ({ orderId, status, onChange }: StatusSelectProps) => (
+const StatusSelect = ({ orderId, status, disabled, onChange }: StatusSelectProps) => (
   <div className={`${PILL_BASE} relative focus-within:ring-2 focus-within:ring-[#32343E]`}>
     <StatusDot status={status} />
 
     <select
       value={status}
+      disabled={disabled}
       onChange={(event) => onChange?.(orderId, event.target.value as OrderStatus)}
       aria-label="Status do pedido"
       className="cursor-pointer appearance-none bg-transparent pr-5 font-bold focus:outline-none"
     >
-      {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
+      <option value={status}>{ORDER_STATUS_LABELS[status]}</option>
+      {ORDER_TRANSITIONS[status].map((value) => (
         <option key={value} value={value}>
-          {label}
+          {ORDER_STATUS_LABELS[value]}
         </option>
       ))}
     </select>
@@ -110,7 +114,12 @@ const MetaItem = ({ icon, label, children }: MetaItemProps) => (
 /* Componente principal                                                */
 /* ------------------------------------------------------------------ */
 
-export const CardPedidos = ({ order, isAdmin = false, onStatusChange }: CardPedidosProps) => {
+export const CardPedidos = ({
+  order,
+  isAdmin = false,
+  isUpdating = false,
+  onStatusChange,
+}: CardPedidosProps) => {
   const total = order.total;
 
   return (
@@ -123,8 +132,13 @@ export const CardPedidos = ({ order, isAdmin = false, onStatusChange }: CardPedi
         </div>
 
         <div className="shrink-0">
-          {isAdmin ? (
-            <StatusSelect orderId={order.id} status={order.status} onChange={onStatusChange} />
+          {isAdmin && ORDER_TRANSITIONS[order.status].length > 0 ? (
+            <StatusSelect
+              orderId={order.id}
+              status={order.status}
+              disabled={isUpdating}
+              onChange={onStatusChange}
+            />
           ) : (
             <StatusBadge status={order.status} />
           )}

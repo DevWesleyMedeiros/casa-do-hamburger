@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import axios from 'axios';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { CardPedidos } from '../../components/cardPedidos/CardPedidos';
 import { queryKeys } from '../../constant/queryKeys.js';
 import { useMe } from '../../hook/useMe';
-import { ApiError } from '../../shared/services/api/ApiExceptions.js';
 import { orderSeriviceApi } from '../../shared/services/api/orders/ordersServiceApi';
-import { resolveApiErrorMessage } from '../../shared/utils/apiErrorMessage.js';
 import { getItemSelectedClass } from '../../shared/utils/Utils';
 import type { Order, OrderStatus } from '../../types/Order';
 import { Seo } from '../../shared/components/SEO';
@@ -33,6 +32,35 @@ export const Pedidos = () => {
   const { data: user } = useMe();
   const isAdmin = user?.admin ?? false;
   const generation = sessionRequests.generation();
+  const mutationLock = useRef(false);
+
+  const settleMutation = async () => {
+    try {
+      if (generation !== sessionRequests.generation()) return;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.analytics }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.audit }),
+      ]);
+    } finally {
+      mutationLock.current = false;
+    }
+  };
+
+  const showMutationError = (error: unknown) => {
+    if (generation !== sessionRequests.generation()) return;
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    const messages: Record<number, string> = {
+      401: 'Sessão expirada. Faça login novamente.',
+      403: 'Você não tem permissão para alterar este pedido.',
+      404: 'Pedido não encontrado. Atualize a listagem.',
+      409: 'Pedido alterado por outra requisição. A listagem será atualizada.',
+      422: 'Esta transição não é permitida para o estado atual do pedido.',
+    };
+    toast.error(
+      (status && messages[status]) || 'Não foi possível alterar o pedido. Tente novamente.',
+    );
+  };
 
   const {
     data: orders = [],
@@ -53,8 +81,6 @@ export const Pedidos = () => {
 
     onSuccess: (updatedOrder) => {
       if (generation !== sessionRequests.generation()) return;
-      queryClient.invalidateQueries({ queryKey: queryKeys.analytics });
-      queryClient.invalidateQueries({ queryKey: queryKeys.audit });
       queryClient.setQueryData(
         queryKeys.ordersFor(user?.id, isAdmin),
         (currentOrders: Order[] = []) => {
@@ -67,12 +93,8 @@ export const Pedidos = () => {
       toast.success('Status atualizado com sucesso');
     },
 
-    onError: (err: unknown) => {
-      if (generation !== sessionRequests.generation()) return;
-      if (err instanceof ApiError) {
-        toast.error(resolveApiErrorMessage(err, 'Status não atualizado'));
-      }
-    },
+    onError: showMutationError,
+    onSettled: settleMutation,
   });
 
   // mutation para cancelar order
@@ -84,8 +106,6 @@ export const Pedidos = () => {
 
     onSuccess: (cancelledOrder) => {
       if (generation !== sessionRequests.generation()) return;
-      queryClient.invalidateQueries({ queryKey: queryKeys.analytics });
-      queryClient.invalidateQueries({ queryKey: queryKeys.audit });
       queryClient.setQueryData(
         queryKeys.ordersFor(user?.id, isAdmin),
         (currentOrders: Order[] = []) => {
@@ -98,12 +118,8 @@ export const Pedidos = () => {
       toast.success('Pedido cancelado com sucesso');
     },
 
-    onError: (err: unknown) => {
-      if (generation !== sessionRequests.generation()) return;
-      if (err instanceof ApiError) {
-        toast.error(resolveApiErrorMessage(err, 'Pedido não cancelado'));
-      }
-    },
+    onError: showMutationError,
+    onSettled: settleMutation,
   });
 
   const filteredOrders = orders.filter((order) => {
@@ -117,6 +133,8 @@ export const Pedidos = () => {
   });
 
   const handleStatusChange = (orderId: string, status: OrderStatus) => {
+    if (mutationLock.current || statusMutation.isPending || cancelMutation.isPending) return;
+    mutationLock.current = true;
     if (status === 'CANCELLED') {
       cancelMutation.mutate(orderId);
       return;
@@ -152,6 +170,7 @@ export const Pedidos = () => {
               key={item}
               type="button"
               className={getItemSelectedClass(item, selectedItemClass)}
+              aria-pressed={item === selectedItemClass}
               onClick={() => setSelectedItemClass(item)}
             >
               {item}
@@ -161,13 +180,14 @@ export const Pedidos = () => {
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filteredOrders.length === 0 ? (
-            <div className="justify-ccenter flex items-center">Nenhum pedido encontrado.</div>
+            <div className="flex items-center justify-center">Nenhum pedido encontrado.</div>
           ) : (
             filteredOrders.map((order) => (
               <CardPedidos
                 key={order.id}
                 order={order}
                 isAdmin={isAdmin}
+                isUpdating={statusMutation.isPending || cancelMutation.isPending}
                 onStatusChange={handleStatusChange}
               />
             ))
