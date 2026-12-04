@@ -1,5 +1,5 @@
 /**
- * Camada de regra de negócio de autenticação.
+ * Camada de regra de negócio de autenticação para registro e login de usuário local e google.
  *
  * Responsabilidades:
  * - login: valida credenciais contra o banco (com defesa anti-timing-attack

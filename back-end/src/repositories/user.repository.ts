@@ -1,23 +1,27 @@
 import { prisma } from '../db.js';
 
 export const userRepository = {
+  // findSessionUSer - busca o usuário pelo id, retornando apenas os campos necessários para a sessão (id, admin e deletedAt)
   findSessionUser: (id: string) =>
     prisma.user.findUnique({
       where: { id },
       select: { id: true, admin: true, deletedAt: true },
     }),
+
+  // findByEmail - busca o usuário pelo email, retornando todos os campos do usuário
   findByEmail: async (email: string) => {
     return await prisma.user.findUnique({
       where: { email: email },
     });
   },
 
+  // findById - busca o usuário pelo id, retornando todos os campos do usuário
   findById: async (id: string) => {
     return await prisma.user.findUnique({
       where: { id },
     });
   },
-
+  // create - cria um usuário novo com os dados fornecidos, definindo o provider como 'LOCAL'.
   create: async (data: { name: string; email: string; password: string; cep: string }) => {
     return await prisma.user.create({
       data: {
@@ -26,6 +30,8 @@ export const userRepository = {
       },
     });
   },
+
+  // marca o email do usuário como verificado, atualizando o campo emailVerified para true e emailVerifiedAt para a data atual, quando o usuário confirma o email via link de verificação.
   async markEmailAsVerified(userId: string) {
     return prisma.user.update({
       where: { id: userId },
@@ -35,21 +41,24 @@ export const userRepository = {
       },
     });
   },
+
+  // atualiza a senha do usuário, criptografando a nova senha antes de salvar no banco de dados.
   async updatePasswordHash(userId: string, password: string) {
     return prisma.user.update({
       where: { id: userId },
       data: { password },
     });
   },
-  // parte no repositório resposável por criar um usuário com informações do google
 
-  // encontrar um usuário do google pelo uid
+  // parte no repositório resposável por criar um usuário com informações do Google
+  // encontrar um usuário do Google pelo uid do Firebase
   async findByFirebaseUid(firebaseUid: string) {
     return prisma.user.findUnique({
       where: { firebaseUid },
     });
   },
-  // RF-53: cria usuário novo vindo do Google — provider=GOOGLE, password=null.
+
+  // RF-53: cria usuário novo vindo do Google — provider=GOOGLE, password=null (usa a senha da própria conta Google).
   // name/email/emailVerified vêm do Firebase ID Token já verificado (nunca do corpo cru da requisição - ver googleAuth.service.ts
   async createFromGoogle(data: {
     name: string;
@@ -70,6 +79,7 @@ export const userRepository = {
       },
     });
   },
+
   // RF-54 + RN-AUTH-11: vincula uma conta LOCAL existente a uma identidade Google, SEM criar usuário novo. Só deve ser chamado depois que service já confirmou email_verified=true (o gate de segurança fica no service, não aqui — este método só persiste).
   /**
    * @description vincula uma conta LOCAL existente a uma identidade Google, SEM criar usuário novo.
