@@ -1,3 +1,5 @@
+// service de ordens (RF-32/33/35/36/38/39/40 + US-05) — encapsula regras de negócio e orquestra repositórios, máquinas de estado e serviços auxiliares (audit, email, etc)
+
 import { auditService, orderAuditEvent } from '../audit.service.js';
 import type { OrderStatus } from '../../../generated/prisma/index.js';
 import { toOrderDTO, type OrderResponseDTO } from '../../dtos/order.dto.js';
