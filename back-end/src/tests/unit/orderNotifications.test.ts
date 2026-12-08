@@ -41,6 +41,28 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+it('confirma PENDING → PREPARING, registra auditoria e retorna o status atualizado', async () => {
+  const result = await OrderServiceItems.updateStatus(order.id, 'PREPARING', actor);
+
+  expect(result.status).toBe('PREPARING');
+  expect(OrderRepository.updateOrderStatus).toHaveBeenCalledWith(
+    order.id,
+    'PENDING',
+    'PREPARING',
+    expect.any(Function),
+  );
+  expect(auditRepository.append).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({
+      action: 'ORDER_STATUS_CHANGED',
+      entityId: order.id,
+      before: { status: 'PENDING' },
+      after: { status: 'PREPARING' },
+    }),
+  );
+  expect(resendEmailService.sendGenericEmail).toHaveBeenCalledTimes(1);
+});
+
 it.each(['cancel', 'status'] as const)(
   'cancelamento via %s audita antes de notificar o proprietário com identificador completo',
   async (route) => {
