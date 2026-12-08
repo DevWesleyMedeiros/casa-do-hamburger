@@ -106,7 +106,7 @@ const MetaItem = ({ icon, label, children }: MetaItemProps) => (
   <div className="flex items-center gap-1.5">
     {icon}
     <span className="sr-only">{label}:</span>
-    <span>{children}</span>
+    <span className="wrap-break">{children}</span>
   </div>
 );
 
@@ -128,7 +128,7 @@ export const CardPedidos = ({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <UserRound size={ICON_CONFIG.mnSize} aria-hidden="true" className="shrink-0" />
-          <span className="break-words">{order.customerName}</span>
+          <span className="wrap-break">{order.customerName}</span>
         </div>
 
         <div className="shrink-0">
@@ -146,10 +146,10 @@ export const CardPedidos = ({
       </header>
 
       {/* 2) O que foi pedido: uma linha por item, em vez de "A & B & C" */}
-      <ul className="list-disc space-y-1 pl-5 text-base leading-snug font-bold break-words marker:text-[#32343E]/40">
+      <ul className="wrap-break list-disc space-y-1 pl-5 text-base leading-snug font-bold marker:text-[#32343E]/40">
         {order.items.map((item) => (
           <li key={item.id}>
-            {item.productName} ({item.quantity})
+            <span className="wrap-break">{item.productName}</span> ({item.quantity})
           </li>
         ))}
       </ul>
