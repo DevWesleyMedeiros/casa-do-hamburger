@@ -1,5 +1,4 @@
-// src/services/orders/orderNotification.service.ts
-
+// service responsável pela notificação de status do pedido via e-mail, usando o EmailService (RF-39)
 import type { OrderStatus } from '../../../generated/prisma/index.js';
 import type { EmailService } from '../email/email.service.js';
 import { escapeHtml } from '../../shared/utils/escapeHtml.js';
@@ -30,7 +29,7 @@ export async function notifyOrderStatusChanged(
   { to, orderId, status }: NotifyParams,
 ): Promise<void> {
   const label = STATUS_LABEL[status];
-  const shortId = orderId.slice(0, 8);
+  const shortId = orderId.slice(0, 8); // id encurtado para exibição no e-mail (não é segredo, só pra ficar mais legível)
 
   try {
     await emailService.sendGenericEmail({

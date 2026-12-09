@@ -18,7 +18,7 @@ interface RequesterContext {
 
 export const OrderServiceItems = {
   /**
-   * RF-32/33 + US-05 — converte o carrinho do usuário em um Order. Todo o cálculo de total acontece aqui, no backend (RN-CART-06)
+   * RF-32/33 + US-05 — converte o carrinho do usuário em uma Ordem. Cálculo do total acontece, no server (RN-CART-06)
    * O valor enviado pelo cliente (se algum) é sempre ignorado
    */
   createOrder: async (userId: string): Promise<OrderResponseDTO> => {

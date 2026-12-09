@@ -91,6 +91,7 @@ model CartItem {
   @@index([userId])
 }
 
+// model responsável pela persistência dos pedidos, incluindo status, total e itens do pedido.
 model Order{
   id String @id @default(uuid())
   userId String
