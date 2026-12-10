@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMe } from '../../hook/useMe';
 import { useAuditLogs } from '../../hook/useAuditLogs';
@@ -20,11 +20,11 @@ const buttonClass =
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeStyle: 'medium',
-  timeZone: 'UTC',
+  timeZone: 'America/Sao_Paulo',
 });
 const initialDraft = { action: '', entityType: '', from: '', to: '' };
 
-function EventSummary({ event }: { event: AuditLog }) {
+function EventSummary({ event }: Readonly<{ event: AuditLog }>) {
   if (event.entityType === 'ORDER')
     return (
       <p>
@@ -84,7 +84,7 @@ export function AuditLogs() {
       </main>
     );
 
-  const apply = (event: FormEvent) => {
+  const apply = (event: ChangeEvent) => {
     event.preventDefault();
     if (
       (draft.from || draft.to) &&
