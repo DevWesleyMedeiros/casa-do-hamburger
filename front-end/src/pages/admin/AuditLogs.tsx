@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMe } from '../../hook/useMe';
 import { useAuditLogs } from '../../hook/useAuditLogs';
@@ -10,6 +11,7 @@ import { formatCurrency } from '../../shared/utils/currency';
 import { AUDIT_ACTION_LABELS } from '../../types/AuditLog';
 import type { AuditAction, AuditFilters, AuditLog } from '../../types/AuditLog';
 import { ORDER_STATUS_LABELS } from '../../types/Order';
+import { queryKeys } from '../../constant/queryKeys';
 
 const fieldClass =
   'min-h-11 min-w-0 rounded-md border border-brand-amber/50 bg-brand-dark px-3 py-2 text-white focus-visible:outline-2 focus-visible:outline-brand-amber';
@@ -18,11 +20,11 @@ const buttonClass =
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeStyle: 'medium',
-  timeZone: 'UTC',
+  timeZone: 'America/Sao_Paulo',
 });
 const initialDraft = { action: '', entityType: '', from: '', to: '' };
 
-function EventSummary({ event }: { event: AuditLog }) {
+function EventSummary({ event }: Readonly<{ event: AuditLog }>) {
   if (event.entityType === 'ORDER')
     return (
       <p>
@@ -38,6 +40,7 @@ function EventSummary({ event }: { event: AuditLog }) {
 }
 
 export function AuditLogs() {
+  const queryClient = useQueryClient();
   const { data: user, isPending, isError, refetch } = useMe();
   const [draft, setDraft] = useState(initialDraft);
   const [filters, setFilters] = useState<AuditFilters>({ limit: 20 });
@@ -45,6 +48,15 @@ export function AuditLogs() {
   const [pageIndex, setPageIndex] = useState(0);
   const [validation, setValidation] = useState('');
   const query = useAuditLogs({ ...filters, cursor: cursors[pageIndex] });
+  const refreshLatest = () => {
+    setCursors([undefined]);
+    setPageIndex(0);
+    // Invalida inclusive a primeira página ainda fresh; refaz a consulta ao trocar a chave.
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.audit,
+      refetchType: pageIndex === 0 ? 'active' : 'none',
+    });
+  };
   if (isPending)
     return (
       <p role="status" className="p-6 text-white">
@@ -72,7 +84,7 @@ export function AuditLogs() {
       </main>
     );
 
-  const apply = (event: FormEvent) => {
+  const apply = (event: ChangeEvent) => {
     event.preventDefault();
     if (
       (draft.from || draft.to) &&
@@ -103,11 +115,7 @@ export function AuditLogs() {
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-brand-amber text-2xl font-bold">Auditoria administrativa</h1>
-        <button
-          className={buttonClass}
-          disabled={query.isFetching}
-          onClick={() => void query.refetch()}
-        >
+        <button className={buttonClass} disabled={query.isFetching} onClick={refreshLatest}>
           Atualizar auditoria
         </button>
       </div>

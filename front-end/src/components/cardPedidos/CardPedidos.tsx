@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 import { ICON_CONFIG } from '../../constant/iconConfig';
 import { formatCurrency } from '../../shared/utils/currency';
 import type { Order, OrderStatus } from '../../types/Order';
-import { ORDER_STATUS_LABELS } from '../../types/Order';
+import { ORDER_STATUS_LABELS, ORDER_TRANSITIONS } from '../../types/Order';
 
 type CardPedidosProps = {
   order: Order;
   isAdmin?: boolean;
+  isUpdating?: boolean;
   onStatusChange?: (orderId: string, status: OrderStatus) => void;
 };
 
@@ -63,22 +64,25 @@ const StatusBadge = ({ status }: { status: OrderStatus }) => (
 type StatusSelectProps = {
   orderId: string;
   status: OrderStatus;
+  disabled: boolean;
   onChange?: (orderId: string, status: OrderStatus) => void;
 };
 
-const StatusSelect = ({ orderId, status, onChange }: StatusSelectProps) => (
+const StatusSelect = ({ orderId, status, disabled, onChange }: StatusSelectProps) => (
   <div className={`${PILL_BASE} relative focus-within:ring-2 focus-within:ring-[#32343E]`}>
     <StatusDot status={status} />
 
     <select
       value={status}
+      disabled={disabled}
       onChange={(event) => onChange?.(orderId, event.target.value as OrderStatus)}
       aria-label="Status do pedido"
       className="cursor-pointer appearance-none bg-transparent pr-5 font-bold focus:outline-none"
     >
-      {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
+      <option value={status}>{ORDER_STATUS_LABELS[status]}</option>
+      {ORDER_TRANSITIONS[status].map((value) => (
         <option key={value} value={value}>
-          {label}
+          {ORDER_STATUS_LABELS[value]}
         </option>
       ))}
     </select>
@@ -102,7 +106,7 @@ const MetaItem = ({ icon, label, children }: MetaItemProps) => (
   <div className="flex items-center gap-1.5">
     {icon}
     <span className="sr-only">{label}:</span>
-    <span>{children}</span>
+    <span className="wrap-break">{children}</span>
   </div>
 );
 
@@ -110,7 +114,12 @@ const MetaItem = ({ icon, label, children }: MetaItemProps) => (
 /* Componente principal                                                */
 /* ------------------------------------------------------------------ */
 
-export const CardPedidos = ({ order, isAdmin = false, onStatusChange }: CardPedidosProps) => {
+export const CardPedidos = ({
+  order,
+  isAdmin = false,
+  isUpdating = false,
+  onStatusChange,
+}: CardPedidosProps) => {
   const total = order.total;
 
   return (
@@ -119,12 +128,17 @@ export const CardPedidos = ({ order, isAdmin = false, onStatusChange }: CardPedi
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <UserRound size={ICON_CONFIG.mnSize} aria-hidden="true" className="shrink-0" />
-          <span className="break-words">{order.customerName}</span>
+          <span className="wrap-break">{order.customerName}</span>
         </div>
 
         <div className="shrink-0">
-          {isAdmin ? (
-            <StatusSelect orderId={order.id} status={order.status} onChange={onStatusChange} />
+          {isAdmin && ORDER_TRANSITIONS[order.status].length > 0 ? (
+            <StatusSelect
+              orderId={order.id}
+              status={order.status}
+              disabled={isUpdating}
+              onChange={onStatusChange}
+            />
           ) : (
             <StatusBadge status={order.status} />
           )}
@@ -132,10 +146,10 @@ export const CardPedidos = ({ order, isAdmin = false, onStatusChange }: CardPedi
       </header>
 
       {/* 2) O que foi pedido: uma linha por item, em vez de "A & B & C" */}
-      <ul className="list-disc space-y-1 pl-5 text-base leading-snug font-bold break-words marker:text-[#32343E]/40">
+      <ul className="wrap-break list-disc space-y-1 pl-5 text-base leading-snug font-bold marker:text-[#32343E]/40">
         {order.items.map((item) => (
           <li key={item.id}>
-            {item.productName} ({item.quantity})
+            <span className="wrap-break">{item.productName}</span> ({item.quantity})
           </li>
         ))}
       </ul>

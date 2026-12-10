@@ -160,6 +160,38 @@ it('mostra vazio e erro com tentativa, sem continuar expondo dados do cache', as
   await screen.findByText('Nenhum evento encontrado.');
 });
 
+it('atualizar em página posterior busca eventos recentes, preservando filtros e descartando cursor antigo', async () => {
+  let refreshed = false;
+  const requests: InternalAxiosRequestConfig[] = [];
+  api.defaults.adapter = async (config) => {
+    requests.push(config);
+    const name = config.params?.cursor
+      ? 'Evento antigo'
+      : refreshed
+        ? 'Evento recente'
+        : 'Primeiro evento';
+    return response(config, {
+      items: [{ ...event, after: { ...event.after, name } }],
+      nextCursor: config.params?.cursor ? null : 'page-two',
+    });
+  };
+  render(<AuditLogs />, { wrapper: setup().wrapper });
+  await screen.findByText(/Primeiro evento/);
+  fireEvent.change(screen.getByLabelText('Tipo da ação'), { target: { value: 'PRODUCT_CREATED' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+  await waitFor(() => expect(requests.at(-1)?.params.action).toBe('PRODUCT_CREATED'));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Próxima página' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }));
+  await screen.findByText(/Evento antigo/);
+  refreshed = true;
+  fireEvent.click(screen.getByRole('button', { name: 'Atualizar auditoria' }));
+  await screen.findByText(/Evento recente/);
+  expect(screen.getByText('Página 1')).toBeInTheDocument();
+  expect(requests.at(-1)?.params.action).toBe('PRODUCT_CREATED');
+  expect(requests.at(-1)?.params.cursor).toBeUndefined();
+  expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
+});
+
 it('usuário comum não consulta e 403 oculta dados previamente carregados', async () => {
   const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => response(config, dto));
   api.defaults.adapter = adapter;

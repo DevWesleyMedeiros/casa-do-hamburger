@@ -18,13 +18,13 @@ model User {
   orders Order[] // cada usuário pode ter vários pedidos
   passwordResetTokens PasswordResetToken[] // cada usuário pode ter vários tokens
   provider AuthProviders @default(LOCAL)
-  googleId String? // duas constas não podem compartilhar o mesmo uid e nullable porque não tem esse campo preenchido contas via google
+  googleId String? // duas contas não podem compartilhar o mesmo uid e nullable porque não tem esse campo preenchido contas via google
   firebaseUid String? @unique  // cada usuário do firebase tem um uid único
 
-  // url para os avatares locias e google. 
+// url para os avatares locias e google. 
 // RN-AVATAR-01 User.avatarUrl contém a URL da imagem de perfil atual. LOCAL: URL gerada pelo Cloudinary. GOOGLE: URL proveniente da identidade Google verificada pelo Firebase.
   avatarUrl String? // local será servida via infra Claudinary
-  avatarKey String? // A propriedade avatarKey serve para deletar o avatar do firebase quendo houver uma troca de usuário
+  avatarKey String? // A propriedade avatarKey serve para deletar o avatar do firebase quando houver uma troca de usuário
 
   emailVerifiedAt DateTime?
   emailVerified Boolean @default(false)
@@ -91,6 +91,7 @@ model CartItem {
   @@index([userId])
 }
 
+// model responsável pela persistência dos pedidos, incluindo status, total e itens do pedido.
 model Order{
   id String @id @default(uuid())
   userId String

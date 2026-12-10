@@ -10,7 +10,7 @@ const CHECKOUT_INCLUDE = {
 
 export type CheckoutCartItem = Prisma.CartItemGetPayload<{ include: typeof CHECKOUT_INCLUDE }>;
 
-// snapshot de order
+// snapshot de order - mantém os dados do produto no momento da compra, mesmo que o produto seja alterado ou deletado depois (RN-ORDER-01)
 interface SnapshotItemInput {
   productId: string;
   productName: string;

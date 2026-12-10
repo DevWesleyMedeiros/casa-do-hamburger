@@ -1,3 +1,5 @@
+// service de ordens (RF-32/33/35/36/38/39/40 + US-05) — encapsula regras de negócio e orquestra repositórios, máquinas de estado e serviços auxiliares (audit, email, etc)
+
 import { auditService, orderAuditEvent } from '../audit.service.js';
 import type { OrderStatus } from '../../../generated/prisma/index.js';
 import { toOrderDTO, type OrderResponseDTO } from '../../dtos/order.dto.js';
@@ -16,7 +18,7 @@ interface RequesterContext {
 
 export const OrderServiceItems = {
   /**
-   * RF-32/33 + US-05 — converte o carrinho do usuário em um Order. Todo o cálculo de total acontece aqui, no backend (RN-CART-06)
+   * RF-32/33 + US-05 — converte o carrinho do usuário em uma Ordem. Cálculo do total acontece, no server (RN-CART-06)
    * O valor enviado pelo cliente (se algum) é sempre ignorado
    */
   createOrder: async (userId: string): Promise<OrderResponseDTO> => {
@@ -129,11 +131,6 @@ export const OrderServiceItems = {
       to: order.user.email,
       orderId,
       status: nextStatus,
-    }).catch((err) => {
-      console.error(
-        `[order.service] Falha ao notificar mudança de status do pedido ${orderId}:`,
-        err,
-      );
     });
 
     return toOrderDTO({
@@ -178,10 +175,6 @@ export const OrderServiceItems = {
       to: order.user.email,
       orderId,
       status: 'CANCELLED',
-    }).catch((err) => {
-      console.error(
-        `[order.service] falha ao notificar cancelamento do pedido ${orderId}, ${err})`,
-      );
     });
     return toOrderDTO({
       ...update,
