@@ -15,7 +15,12 @@ vi.mock('../../repositories/audit.repository.js', () => ({ auditRepository: { ap
 vi.mock('../../services/email/resendEmail.service.js', () => ({
   resendEmailService: { sendGenericEmail: vi.fn(), sendPasswordResetEmail: vi.fn() },
 }));
-const actor = { id: randomUUID(), admin: true, requestId: randomUUID() };
+const actor = {
+  id: randomUUID(),
+  admin: true,
+  requestId: randomUUID(),
+  actorName: 'Admin auditado',
+};
 const order: NonNullable<Awaited<ReturnType<typeof OrderRepository.findOrderById>>> = {
   id: randomUUID(),
   userId: randomUUID(),
@@ -34,7 +39,11 @@ beforeEach(() => {
   vi.mocked(OrderRepository.findOrderById).mockResolvedValue(order);
   vi.mocked(OrderRepository.updateOrderStatus).mockImplementation(
     async (_id, _expected, status, audit) => {
-      await audit?.({} as Prisma.TransactionClient);
+      // O nome do ator é resolvido no banco dentro da transação; o stub simula
+      // tx.user.findUniqueOrThrow usado pelo auditService.record.
+      await audit?.({
+        user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ name: actor.actorName }) },
+      } as unknown as Prisma.TransactionClient);
       return { ...order, status };
     },
   );
