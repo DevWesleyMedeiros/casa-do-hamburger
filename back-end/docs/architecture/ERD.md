@@ -140,7 +140,7 @@ ORDER ORDER
   "AuditLog" {
     String id "🗝️"
     String actorId 
-    String actorName "❓"
+    String actorName 
     AuditAction action 
     AuditEntityType entityType 
     String entityId 

@@ -178,7 +178,7 @@ generator erd {
 model AuditLog {
   id         String          @id @default(uuid())
   actorId    String
-  actorName  String? // snapshot do User.name no momento da ação
+  actorName  String
   action     AuditAction
   entityType AuditEntityType
   entityId   String
