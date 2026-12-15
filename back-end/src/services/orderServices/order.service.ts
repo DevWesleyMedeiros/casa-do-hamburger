@@ -13,7 +13,8 @@ import { OrderServiceMachine } from './orderStateMachine.service.js';
 interface RequesterContext {
   id: string;
   admin: boolean;
-  requestId?: string;
+  requestId: string;
+  actorName: string;
 }
 
 export const OrderServiceItems = {
