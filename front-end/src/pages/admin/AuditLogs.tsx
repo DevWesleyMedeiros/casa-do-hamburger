@@ -201,7 +201,7 @@ export function AuditLogs() {
                 {dateFormatter.format(new Date(event.createdAt))} UTC
               </time>
               <p className="text-sm">
-                Administrador responsável: <span>{event.actorId}</span>
+                Administrador responsável: <span>{event.actorName}</span>
               </p>
               <p className="text-sm">
                 {event.entityType === 'PRODUCT' ? 'Produto' : 'Pedido'}: {event.entityId}
