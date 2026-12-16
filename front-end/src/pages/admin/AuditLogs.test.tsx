@@ -33,6 +33,7 @@ const admin: UserLogin = {
 const event: AuditLog = {
   id: 'event-a',
   actorId: 'responsible-admin',
+  actorName: 'Admin responsável',
   requestId: 'request-a',
   entityId: 'product-a',
   createdAt: '2026-10-29T12:00:00Z',
@@ -108,7 +109,7 @@ it('consulta páginas, volta e aplica filtros com reset do cursor e limites UTC 
     );
   };
   render(<AuditLogs />, { wrapper: setup().wrapper });
-  await screen.findByText('responsible-admin');
+  await screen.findByText('Admin responsável');
   fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }));
   await screen.findByText(/Segundo produto/);
   expect(requests.at(-1)?.params.cursor).toBe('next-cursor');
@@ -142,7 +143,7 @@ it('consulta páginas, volta e aplica filtros com reset do cursor e limites UTC 
 it('mostra vazio e erro com tentativa, sem continuar expondo dados do cache', async () => {
   api.defaults.adapter = async (config) => response(config, dto);
   render(<AuditLogs />, { wrapper: setup().wrapper });
-  await screen.findByText('responsible-admin');
+  await screen.findByText('Admin responsável');
   api.defaults.adapter = async (config) => {
     throw new AxiosError(
       'unavailable',
@@ -202,7 +203,7 @@ it('usuário comum não consulta e 403 oculta dados previamente carregados', asy
   await act(async () => {
     client.setQueryData(queryKeys.me, admin);
   });
-  await screen.findByText('responsible-admin');
+  await screen.findByText('Admin responsável');
   api.defaults.adapter = async (config) => {
     throw new AxiosError(
       'forbidden',
