@@ -1,3 +1,5 @@
+// página admin responsável por exibir métricas operacionais dos pedidos simulados, como total de pedidos, valor total e ticket médio, além da evolução diária dos pedidos no período selecionado.
+
 import axios from 'axios';
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
@@ -206,9 +208,12 @@ export function Analytics() {
               ['Total de pedidos', data.orders.total],
               [
                 'Valor dos pedidos não cancelados',
-                analyticsCurrency(data.amounts.orderValueInCents),
+                analyticsCurrency(data.amounts.orderValueInCents / 10000),
               ],
-              ['Ticket médio simulado', analyticsCurrency(data.amounts.averageTicketInCents)],
+              [
+                'Ticket médio simulado',
+                analyticsCurrency(data.amounts.averageTicketInCents / 10000),
+              ],
             ].map(([label, value]) => (
               <article
                 key={label}
