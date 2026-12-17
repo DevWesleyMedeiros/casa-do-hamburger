@@ -1,5 +1,15 @@
 # 🍔 Casa do Hamburguer
 
+Estabilidade de 30/10/2026: correções de pedidos, valores BRL, recuperação,
+atualização da auditoria, notificações e isolamento de sessão implementadas na
+branch `feat/order-stability-customer-dashboard`. Regressão local sem banco:
+107 testes backend e 49 frontend aprovados. **Checkpoint pendente:** não há
+PostgreSQL descartável autorizado; integração, E2E, persistência real e recebimento
+de e-mail não foram validados nesta execução. As novas features solicitadas ainda
+não foram iniciadas. Consulte o [Guia de Validação](docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md)
+e o [relatório incremental](docs/reports/order-stability-customer-dashboard.md).
+As seções e screenshots históricas abaixo não certificam validações desta rodada.
+
 RF-44: [contrato, dashboard administrativo e execução segura dos testes E2E](docs/reports/RF-44-admin-analytics.md).
 
 RF-45: [auditoria administrativa, correções monetárias e navegação responsiva](docs/reports/RF-45-admin-audit.md).
@@ -18,7 +28,7 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 ✅ **Login social** com Google + Firebase integration
 ✅ Avatares de perfil para contas locais e Google, com upload de foto própria
 ✅ **Recuperação de senha** com envio de email via Resend
-✅ **Verificação de email** para novas contas
+🔵 **Verificação de email:** entidade/repositório existentes; fluxo de usuário ainda não conectado
 ✅ **Rate limiting** e proteção contra força bruta
 ✅ Upload de imagens com validação de magic bytes e Cloudinary
 ✅ Carrinho atrelado ao usuário (persistido no banco)
@@ -42,7 +52,7 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 - ✅ Middleware de autenticação e role-based access (admin)
 - ✅ Rate limiting em rotas sensíveis (login, cadastro, reset)
 - ✅ Recuperação de senha com token único e expiração (30min)
-- ✅ Verificação de email para novas contas
+- 🔵 Verificação de email: scaffolding existente, sem fluxo conectado
 - ✅ Logout seguro com limpeza de cookies
 - ✅ Persistência de provedor (LOCAL/GOOGLE) por usuário
 - ✅ Avatar de perfil com upload de imagem para Cloudinary; contas Google usam a foto validada do provedor quando não há avatar próprio
@@ -55,7 +65,7 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 - ✅ Upload múltiplo de imagens com validação server-side
 - ✅ Integração Cloudinary com URLs assinadas
 - ✅ Entidade `ProductsImage` para metadados de imagens
-- ✅ CRUD completo de produtos (apenas admins)
+- ✅ Criação, listagem e exclusão de produtos; edição administrativa ainda pendente
 - ✅ Imagem principal e secondary por produto
 
 ### 🛒 Carrinho de compras
@@ -193,7 +203,7 @@ src/
 ### 🔒 Segurança implementada (OWASP Top 10)
 
 - ✅ **Injeção**: Prepared statements via Prisma ORM
-- ✅ **Autenticação quebrada**: JWT seguro, expiração, refresh pattern
+- ✅ **Autenticação**: JWT em cookie httpOnly com expiração; refresh token e revogação após reset permanecem propostos (ADR-0005)
 - ✅ **Dados sensíveis expostos**: Variáveis de ambiente, nunca hardcode
 - ✅ **XML External Entity (XXE)**: Não usa parser XML inseguro
 - ✅ **Acesso controlado**: RBAC (admin vs user), middlewares de proteção
@@ -213,6 +223,11 @@ src/
 - Linting: ESLint com regras de segurança (eslint-plugin-security)
 
 #### Comandos de teste
+
+Os comandos backend sem filtro incluem integração e limpeza de dados. Execute-os
+somente após comprovar banco descartável e autorização temporária conforme o
+[Guia de Validação](docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md). Para validação sem
+banco, use `bun --no-env-file run test -- src/tests/unit`.
 
 ```bash
 cd back-end
@@ -377,8 +392,8 @@ sequenceDiagram
 
 ### Pré-requisitos
 
-- Node.js 18+
-- Bun ou npm
+- Node.js 24 (versão usada nas validações locais)
+- Bun 1.4.2, com lockfiles próprios por pacote
 - PostgreSQL rodando localmente
 
 ### 1. Clonar o repositório
@@ -401,8 +416,9 @@ Crie um arquivo `.env` com as variáveis abaixo:
 ```env
 DATABASE_URL="postgresql://user:password@localhost:5432/casa-do-hamburger"
 JWT_SECRET="sua-chave-secreta"
-PORT=3001
+PORT=3000
 NODE_ENV="development"
+FRONTEND_URL="http://localhost:5173"
 
 # Cloudinary (Upload de imagens)
 CLOUDINARY_CLOUD_NAME="seu-cloud-name"
@@ -410,7 +426,15 @@ CLOUDINARY_API_KEY="sua-api-key"
 CLOUDINARY_API_SECRET="seu-api-secret"
 ```
 
-Execute as migrations e inicie o servidor:
+Use os nomes de variáveis dos `.env.example` e uma chave JWT aleatória de pelo
+menos 32 bytes. Configure também Resend (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`) e
+Firebase Admin conforme o ambiente; os valores acima são placeholders, não uma
+configuração completa. Nunca use credenciais reais em testes automatizados.
+
+Confira o destino do banco e revise as migrations antes de executá-las somente
+no ambiente local autorizado. Não aplique este comando a banco compartilhado ou
+de produção. Para testes com limpeza, siga a guarda e o isolamento do Guia de Validação.
+Depois inicie o servidor:
 
 ```bash
 bunx prisma generate
@@ -452,7 +476,7 @@ A aplicação frontend fica disponível em `http://localhost:5173`.
 
 ### Médio prazo
 
-- [ ] Dashboard de admin com analytics
+- [ ] Fechar validação integral do dashboard administrativo de analytics já implementado (RF-44)
 - [ ] Sistema de avaliações de produtos
 - [ ] Cupons de desconto e promoções
 - [ ] Notificações em tempo real (Socket.io)
@@ -477,7 +501,7 @@ A aplicação frontend fica disponível em `http://localhost:5173`.
 
 ## 📋 Regras de negócio implementadas
 
-1. Apenas administradores podem criar, editar e deletar produtos
+1. Apenas administradores podem criar e deletar produtos; edição ainda pendente
 2. Tokens de reset de senha são single-use e expiram em 30 minutos
 3. Um usuário não pode adicionar o mesmo produto duas vezes no carrinho
 4. Itens de pedido permanecem mesmo que o produto seja deletado (snapshot)

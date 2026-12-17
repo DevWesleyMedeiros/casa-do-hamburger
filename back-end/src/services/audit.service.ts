@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';
+// Service responsável por registrar e listar logs de auditoria. Registra auditoria no banco de dados e para listar os registros de auditoria com paginação e filtragem. Também criar eventos de auditoria relacionados a mudanças de status de pedidos.
+
 import type { OrderStatus, Prisma } from '../../generated/prisma/index.js';
 import { toAuditDTO, type AuditPageDTO } from '../dtos/audit.dto.js';
 import { AppError } from '../errors/AppError.js';
@@ -14,14 +15,21 @@ import {
 export interface AuditActor {
   id: string;
   admin: boolean;
-  requestId?: string;
+  requestId: string;
+  actorName: string;
 }
 export const auditService = {
   async record(tx: Prisma.TransactionClient, actor: AuditActor, input: AuditEvent): Promise<void> {
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: actor.id },
+      select: { name: true },
+    });
+
     if (!actor.admin) throw new AppError(403, 'Acesso administrativo necessário');
     const context = auditContextSchema.parse({
       actorId: actor.id,
-      requestId: actor.requestId ?? randomUUID(),
+      requestId: actor.requestId,
+      actorName: user.name,
     });
     const event = sanitizeAuditEvent(input);
     try {
@@ -36,7 +44,7 @@ export const auditService = {
     const query = auditQuerySchema.parse(input);
     const records = await auditRepository.list(query);
     const hasMore = records.length > query.limit;
-    const items = records.slice(0, query.limit).map(toAuditDTO);
+    const items = records.slice(0, query.limit).map((record) => toAuditDTO(record));
     const last = items.at(-1);
     return {
       items,

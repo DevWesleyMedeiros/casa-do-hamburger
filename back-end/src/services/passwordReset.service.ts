@@ -8,8 +8,7 @@ import {
   resetTokenExpiresAt,
 } from '../shared/utils/passwordResetToken.js';
 import { resendEmailService } from './email/resendEmail.service.js';
-
-const FRONTEND_URL = process.env['FRONTEND_URL'] ?? 'http://localhost:5173';
+import { passwordResetUrl } from '../shared/utils/passwordResetUrl.js';
 
 const BCRYPT_SALT_ROUNDS = 10; // RN-CRYPT-01 (fator ≥10, 12 em produção)
 export const passwordResetService = {
@@ -23,15 +22,13 @@ export const passwordResetService = {
       return;
     }
     const { rawToken, tokenHash } = generateResetToken();
+    const resetUrl = passwordResetUrl(rawToken);
     const issued = await passwordResetTokenRepository.replaceActiveToken({
       userId: user.id,
       tokenHash,
       expiresAt: resetTokenExpiresAt(),
     });
     if (!issued) return;
-    const resetLink = new URL('/reset-password', FRONTEND_URL);
-    resetLink.searchParams.set('token', rawToken);
-    const resetUrl = resetLink.toString();
     try {
       await resendEmailService.sendPasswordResetEmail({
         to: user.email,
@@ -39,8 +36,8 @@ export const passwordResetService = {
         resetUrl,
       });
     } catch {
-      // Falha de envio fica só no log do EmailService — não deve alterar a
-      // resposta genérica que o controller já vai enviar (RN-AUTH-15).
+      // Também cobre rejeições de rede do SDK, sem registrar link/token/erro bruto.
+      console.error('[PASSWORD_RESET_EMAIL_FAILED]');
     }
   },
   async resetPassword(rawToken: string, newPassword: string): Promise<'ok' | 'invalid_token'> {

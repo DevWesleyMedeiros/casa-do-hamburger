@@ -1,5 +1,5 @@
 import type { AuditFilters } from '../types/AuditLog';
-// identificações de nossas chaves no cache. Serão responsáveis por identificar os dados no cache.
+// identificações das chaves no cache. Serão responsáveis por identificar os dados no cache.
 import { sessionRequests } from '../shared/services/sessionRequests';
 
 export const queryKeys = {

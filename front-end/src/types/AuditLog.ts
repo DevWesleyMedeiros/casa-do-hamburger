@@ -18,6 +18,7 @@ interface OrderFields {
 export type AuditLog = {
   id: string;
   actorId: string;
+  actorName: string;
   entityId: string;
   requestId: string;
   createdAt: string;

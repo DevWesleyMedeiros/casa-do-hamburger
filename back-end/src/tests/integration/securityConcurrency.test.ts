@@ -194,8 +194,18 @@ describe('concorrência real em PostgreSQL descartável', () => {
       return snapshot;
     });
     const results = await Promise.allSettled([
-      OrderServiceItems.updateStatus(order.id, 'PREPARING', { id: user.id, admin: true }),
-      OrderServiceItems.cancelOrder(order.id, { id: user.id, admin: false }),
+      OrderServiceItems.updateStatus(order.id, 'PREPARING', {
+        id: user.id,
+        admin: true,
+        requestId: randomUUID(),
+        actorName: user.name,
+      }),
+      OrderServiceItems.cancelOrder(order.id, {
+        id: user.id,
+        admin: false,
+        requestId: randomUUID(),
+        actorName: user.name,
+      }),
     ]);
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
     const rejected = results.find((result) => result.status === 'rejected');

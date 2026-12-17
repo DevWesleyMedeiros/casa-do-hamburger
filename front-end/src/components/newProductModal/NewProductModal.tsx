@@ -1,3 +1,5 @@
+// componente responsável por renderizar o modal de criação de um novo produto, incluindo upload de imagem e validação do formulário.
+
 import { reaisToCents } from '../../shared/utils/currency';
 // src/components/NewProductModal.tsx
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -88,7 +90,6 @@ export const NewProductModal = () => {
       ref={dialogRef}
       className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-lg bg-[#24201A] p-6 shadow-xl backdrop:bg-black/50 open:flex open:flex-col open:items-center sm:max-w-xl sm:p-8"
       aria-labelledby="new-product-title"
-      closedby="any"
       onCancel={closeModal}
       onClose={closeModal}
     >

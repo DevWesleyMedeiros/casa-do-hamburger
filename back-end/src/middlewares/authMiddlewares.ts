@@ -26,7 +26,7 @@ import { userRepository } from '../repositories/user.repository.js';
  * @param req requisição
  * @param res resposta
  * @param next próxima função de middleware
- * @returns um objeto cookie user_section decodificado
+ * @returns um objeto cookie user_section decodificado com as informações da sessão do usuário, ou um erro 401 caso o cookie não exista, o token esteja expirado ou a assinatura/formato seja inválido
  */
 export const requireAuth = async (
   req: Request,

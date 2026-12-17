@@ -92,7 +92,9 @@ export const Products = ({ id, name, description, price, images }: Readonly<Prod
           </div>
 
           <div className="mt-2 flex items-center justify-end">
-            <p className="text-brand-amber text-md mx-3 md:text-lg">{formatCurrency(price)}</p>
+            <p className="text-brand-amber text-md mx-3 md:text-lg">
+              {formatCurrency(price / 10000)}
+            </p>
             <ShoppingCart
               size={18}
               className="mx-0.5 cursor-pointer"

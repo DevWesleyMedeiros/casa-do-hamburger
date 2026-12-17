@@ -45,6 +45,21 @@ RN-CART-02/04/06, RN-ORDER-01/04/05/06, RNF-10/14/20, RN-SEC-02.
 
 ## Limites
 
+### Revisão de estabilidade — 30/10/2026
+
+A limpeza preserva a instância observada de `me` e imediatamente substitui seu
+conteúdo por `null`, removendo os demais caches privados. Remover a própria query
+de perfil desconectava observers da tela montada e podia manter dados da sessão
+anterior até outra renderização. Login seguinte atualiza a mesma query observada.
+Cada mutation de status/cancelamento leva a geração de origem nas variáveis e
+captura chave/geração no contexto de `onMutate`; callbacks não usam a geração de
+uma renderização posterior. Assim resposta ou erro antigo não atualiza cache,
+feedback ou revalidação da conta seguinte. Um teste DOM mantém Pedidos montado,
+troca a sessão com PATCH pendente e libera sua resposta depois: exige tela vazia,
+remoção do cache antigo e ausência de toast tardio. Regressão frontend: 49/49.
+Semântica de sessão/cookie e contratos HTTP permanecem os existentes.
+Persistência real e E2E aguardam banco descartável autorizado (Guia de Validação).
+
 O lock exige participação de todos os escritores. SQL direto, scripts administrativos
 e novas implementações que o ignorem precisam de revisão. Há custo de uma leitura de
 usuário por requisição; não foi acrescentado cache de autorização. Operações do mesmo
