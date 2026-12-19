@@ -6,7 +6,6 @@ import { Button } from '../button/Button';
 import { CartItem } from '../cartItem/CartItem';
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../../components/ui/sheet';
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toast } from 'sonner';
@@ -47,12 +46,12 @@ export const Cart = () => {
 
     onSuccess: () => {
       if (generation !== sessionRequests.generation()) return;
-      queryClient.invalidateQueries({ queryKey: queryKeys.analytics });
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({ queryKey: queryKeys.analytics });
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.orders,
       });
 
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.cartItems,
       });
 
@@ -114,7 +113,6 @@ export const Cart = () => {
               <CartItem
                 key={item.id}
                 id={item.id}
-                productId={item.productId}
                 name={item.product.name}
                 price={item.product.price}
                 images={item.product.images ?? null}

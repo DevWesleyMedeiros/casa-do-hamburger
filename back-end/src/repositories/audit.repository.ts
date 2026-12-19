@@ -5,7 +5,7 @@ import type { AuditEvent, AuditQuery } from '../schemas/audit.schema.js';
 export const auditRepository = {
   append: (
     tx: Prisma.TransactionClient,
-    event: AuditEvent & { actorId: string; requestId: string },
+    event: AuditEvent & { actorId: string; requestId: string; actorName: string },
   ) =>
     tx.auditLog.create({
       data: {
@@ -22,6 +22,7 @@ export const auditRepository = {
       entityType: query.entityType,
       entityId: query.entityId,
       actorId: query.actorId,
+      actorName: query['actorName'],
       createdAt: from && to ? { gte: new Date(from), lt: new Date(to) } : undefined,
       ...(cursor
         ? {

@@ -10,8 +10,8 @@ export const useCreateProduct = () => {
   return useMutation({
     mutationFn: (input: CreateProductInput) => createProduct(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products });
-      queryClient.invalidateQueries({ queryKey: queryKeys.audit });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.products });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.audit });
       toast.success('Produto adicionado com sucesso!');
     },
     onError: () => {

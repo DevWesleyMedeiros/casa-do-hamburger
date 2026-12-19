@@ -45,7 +45,7 @@ export const Header = () => {
       setIsLoggingOut(false);
     }
     toast.success('Usuário deslogado');
-    navigate('/login');
+    void navigate('/login');
   }, [navigate, queryClient]);
 
   return (

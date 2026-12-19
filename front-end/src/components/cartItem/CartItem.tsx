@@ -10,7 +10,6 @@ import { useCartItemMutations } from '../../hook/useCartItemMutation';
 
 type CartItemProps = {
   id: string;
-  productId?: string;
   name: string;
   price: number;
   images: ProductImage[];

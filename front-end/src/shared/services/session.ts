@@ -9,7 +9,12 @@ import { sessionRequests } from './sessionRequests';
 export async function clearPrivateSession(client: QueryClient): Promise<void> {
   sessionRequests.cancel();
   const cancellation = client.cancelQueries({ queryKey: queryKeys.private });
-  client.removeQueries({ queryKey: queryKeys.private });
+  // Preserva a query observada de perfil: removê-la desconecta useMe dos próximos
+  // setQueryData e pode deixar a tela montada exibindo a conta anterior.
+  client.removeQueries({
+    queryKey: queryKeys.private,
+    predicate: (query) => query.queryKey[1] !== 'me',
+  });
   client.getMutationCache().clear();
   // null mantém os observers de sessão anônimos; remover me provocaria novo bootstrap.
   client.setQueryData(queryKeys.me, null);

@@ -25,6 +25,22 @@ PAID PAID
 FAILED FAILED
         }
     
+
+
+        AuditAction {
+            PRODUCT_CREATED PRODUCT_CREATED
+PRODUCT_DELETED PRODUCT_DELETED
+ORDER_STATUS_CHANGED ORDER_STATUS_CHANGED
+ORDER_CANCELLED ORDER_CANCELLED
+        }
+    
+
+
+        AuditEntityType {
+            PRODUCT PRODUCT
+ORDER ORDER
+        }
+    
   "User" {
     String id "🗝️"
     String name 
@@ -120,6 +136,20 @@ FAILED FAILED
     DateTime createdAt 
     }
   
+
+  "AuditLog" {
+    String id "🗝️"
+    String actorId 
+    String actorName 
+    AuditAction action 
+    AuditEntityType entityType 
+    String entityId 
+    Json before "❓"
+    Json after "❓"
+    String requestId 
+    DateTime createdAt 
+    }
+  
     "User" |o--|| "AuthProviders" : "enum:provider"
     "EmailVerificationToken" }o--|| "User" : "user"
     "ProductsImage" }o--|| "Products" : "product"
@@ -132,4 +162,6 @@ FAILED FAILED
     "Payment" }o--|o "Order" : "order"
     "Payment" |o--|| "PaymentStatus" : "enum:status"
     "password_reset_tokens" }o--|| "User" : "user"
+    "AuditLog" |o--|| "AuditAction" : "enum:action"
+    "AuditLog" |o--|| "AuditEntityType" : "enum:entityType"
 ```

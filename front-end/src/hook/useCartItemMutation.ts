@@ -48,7 +48,7 @@ export const useCartItemMutations = (id: string, quantity: number) => {
       context?: { generation: number },
     ) => {
       if (context?.generation !== sessionRequests.generation()) return;
-      queryClient.invalidateQueries({ queryKey: cartKey });
+      void queryClient.invalidateQueries({ queryKey: cartKey });
     },
   });
 
