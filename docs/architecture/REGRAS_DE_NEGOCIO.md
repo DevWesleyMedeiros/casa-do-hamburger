@@ -102,6 +102,15 @@ Servir como **boilerplate mestre** para qualquer aplicação futura no modelo *c
 
 ### 3.1 Módulo de Autenticação e Conta
 
+Estabilidade de RF-09/56/57 (30/10/2026, em validação): o link deve usar somente
+a origem HTTP(S) válida de FRONTEND_URL, com HTTPS obrigatório em produção e
+destino `/reset-password`. Validar configuração antes de substituir tokens ativos.
+Contas desativadas permanecem inelegíveis também na releitura transacional.
+Resposta de recuperação aceita continua genérica para conta elegível, inexistente
+ou Google; falha de transporte/limite na UI mostra erro genérico, sem sucesso falso.
+Logs de falha de envio usam código fixo sem token ou erro bruto do provedor.
+Mocks/DOM e limitações estão no Guia de Validação; selos permanecem em validação.
+
 | ID | Requisito | Status |
 | --- | --- | --- |
 | RF-01 | O sistema deve permitir cadastro de novo usuário com nome, e-mail e senha | 🟢 |
@@ -157,6 +166,29 @@ Servir como **boilerplate mestre** para qualquer aplicação futura no modelo *c
 | RF-31 | Carrinho deve expirar/limpar após finalização bem-sucedida do pedido | 🟢 |
 
 ### 3.4 Módulo de Pedidos (Orders)
+
+Atualização de estabilidade (30/10/2026, em validação): RF-35/38 e US-07 exigem
+seletor limitado às próximas transições, estados terminais somente leitura,
+bloqueio de mutations simultâneas na tela e feedback após confirmação da API.
+Erro Axios deve gerar mensagem (incluindo 409/422) e revalidar pedidos e caches
+administrativos. O card só muda com resposta confirmada; filtros acompanham o
+estado confirmado. RF-37: apresentação converte centavos em reais dividindo por
+100, sem mudar entrada/persistência. Testes DOM/unitários registrados no
+`docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md`; persistência/concorrência real e E2E
+pendentes por ausência de banco descartável. Não promover selos com base apenas em mocks.
+
+RNF-10/RN-ORDER-06 (30/10/2026): troca de sessão com tela montada deve retirar
+imediatamente pedidos anteriores. Preservar o observador de perfil com conteúdo
+zerado, cancelar requisições e remover os demais caches privados. Mutations
+capturam chave e geração de origem em contexto imutável; callbacks antigos não
+aplicam feedback/cache na sessão nova. Regressão DOM e decisão na ADR-0004 revisada.
+
+RF-39 (estabilidade de 30/10/2026): a notificação usa o e-mail do proprietário
+consultado pelo servidor, após confirmação da escrita/auditoria. O corpo identifica
+o pedido completo e o status; conflitos, transições inválidas e falhas de gravação
+não enviam sucesso. Falha de envio é best-effort, não reverte o pedido confirmado
+e registra somente código fixo/ID do pedido, sem erro bruto do SDK ou destinatário.
+Não há fila, garantia de entrega, retry persistente ou configuração Resend alterada.
 
 | ID | Requisito | Status |
 | --- | --- | --- |
@@ -217,6 +249,13 @@ Servir como **boilerplate mestre** para qualquer aplicação futura no modelo *c
   ADR-0006 registra decisões e limites; relatório técnico registra evidências reais.
 
 #### Contrato RF-45 — auditoria administrativa
+
+Estabilidade (30/10/2026, em validação): atualizar auditoria deve voltar à primeira
+página, descartar cursores antigos, preservar filtros e consultar registros novos
+mesmo havendo cache recente. Não inferir ausência de eventos recentes com base em
+uma página posterior. A migration `20261029203000_add_admin_audit_log` existe;
+sua aplicação no ambiente operacional não foi comprovada nesta execução.
+Evidências de consulta/DOM e bloqueio de persistência real estão no Guia de Validação.
 
 - Persistir `PRODUCT_CREATED`, `PRODUCT_DELETED`, `ORDER_STATUS_CHANGED` e
   `ORDER_CANCELLED`; cancelamento administrativo gera apenas o último evento.

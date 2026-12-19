@@ -1,3 +1,5 @@
+// runtimeEnvironment.ts — valida as variáveis de ambiente em tempo de execução, garantindo que o app não rode com configurações inválidas
+// importado no index.ts, que é o ponto de entrada do app, para que a validação ocorra antes de qualquer outra coisa.
 import { z } from 'zod';
 
 function hasProtocol(value: string, protocols: readonly string[]): boolean {

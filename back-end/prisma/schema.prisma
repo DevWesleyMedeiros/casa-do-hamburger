@@ -18,13 +18,13 @@ model User {
   orders Order[] // cada usuário pode ter vários pedidos
   passwordResetTokens PasswordResetToken[] // cada usuário pode ter vários tokens
   provider AuthProviders @default(LOCAL)
-  googleId String? // duas constas não podem compartilhar o mesmo uid e nullable porque não tem esse campo preenchido contas via google
+  googleId String? // duas contas não podem compartilhar o mesmo uid e nullable porque não tem esse campo preenchido contas via google
   firebaseUid String? @unique  // cada usuário do firebase tem um uid único
 
-  // url para os avatares locias e google. 
+// url para os avatares locias e google. 
 // RN-AVATAR-01 User.avatarUrl contém a URL da imagem de perfil atual. LOCAL: URL gerada pelo Cloudinary. GOOGLE: URL proveniente da identidade Google verificada pelo Firebase.
   avatarUrl String? // local será servida via infra Claudinary
-  avatarKey String? // A propriedade avatarKey serve para deletar o avatar do firebase quendo houver uma troca de usuário
+  avatarKey String? // A propriedade avatarKey serve para deletar o avatar do firebase quando houver uma troca de usuário
 
   emailVerifiedAt DateTime?
   emailVerified Boolean @default(false)
@@ -91,6 +91,7 @@ model CartItem {
   @@index([userId])
 }
 
+// model responsável pela persistência dos pedidos, incluindo status, total e itens do pedido.
 model Order{
   id String @id @default(uuid())
   userId String
@@ -167,10 +168,6 @@ model PasswordResetToken {
   
   @@map("password_reset_tokens") // mapeamento de tabela no banco de dados. Define o nome real da tabela física no banco de dados como password_reset_tokens. Isso permite que você mantenha o padrão PascalCase e no singular no seu código TypeScript/Prisma (PasswordResetToken), enquanto a tabela no banco segue o padrão convencional snake_case e no plural, sem quebrar o mapeamento.
 }
-
-generator Client {
-  provider = "prisma-client-js"
-}
 generator erd {
   provider = "prisma-erd-generator"
   output = "../docs/architecture/ERD.md"
@@ -181,6 +178,7 @@ generator erd {
 model AuditLog {
   id         String          @id @default(uuid())
   actorId    String
+  actorName  String
   action     AuditAction
   entityType AuditEntityType
   entityId   String

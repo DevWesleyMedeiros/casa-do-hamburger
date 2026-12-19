@@ -5,6 +5,7 @@ import { sanitizeAuditEvent, type AuditEvent } from '../schemas/audit.schema.js'
 export type AuditLogDTO = AuditEvent & {
   id: string;
   actorId: string;
+  actorName: string;
   requestId: string;
   createdAt: string;
 };
@@ -20,6 +21,7 @@ export function toAuditDTO(record: AuditLog): AuditLogDTO {
       ...event,
       id: record.id,
       actorId: record.actorId,
+      actorName: record.actorName,
       requestId: record.requestId,
       createdAt: record.createdAt.toISOString(),
     };

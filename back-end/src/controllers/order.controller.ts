@@ -41,6 +41,7 @@ export const orderController = {
       id: req.user!['id'] as string,
       admin: req.user!['admin'] as boolean,
       requestId: res.locals['requestId'] as string,
+      actorName: req.user!['name'] as string,
     });
     res.status(200).json(order);
   },
@@ -60,6 +61,7 @@ export const orderController = {
       id: req.user!['id'] as string,
       admin: req.user!['admin'] as boolean,
       requestId: res.locals['requestId'] as string,
+      actorName: req.user!['name'] as string,
     });
     return res.status(200).json(order);
   },
@@ -74,6 +76,7 @@ export const orderController = {
       id: req.user!['id'] as string,
       admin: req.user!['admin'] as boolean,
       requestId: res.locals['requestId'] as string,
+      actorName: req.user!['name'] as string,
     });
     return res.status(200).json(order);
   },

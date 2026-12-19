@@ -15,7 +15,12 @@ vi.mock('../../repositories/audit.repository.js', () => ({
   auditRepository: { append: vi.fn(), list: vi.fn() },
 }));
 beforeEach(() => vi.resetAllMocks());
-const actor = { id: randomUUID(), admin: true, requestId: randomUUID() };
+const actor = {
+  id: randomUUID(),
+  admin: true,
+  requestId: randomUUID(),
+  actorName: 'Admin auditado',
+};
 const event = {
   action: 'PRODUCT_CREATED',
   entityType: 'PRODUCT',
@@ -27,6 +32,7 @@ const record = (): AuditLog => ({
   ...event,
   id: randomUUID(),
   actorId: actor.id,
+  actorName: actor.actorName,
   requestId: actor.requestId,
   createdAt: new Date('2026-10-29T12:00:00Z'),
 });
@@ -55,6 +61,7 @@ describe('RF-45 contratos e lista permitida', () => {
     expect(Object.keys(dto).sort()).toEqual([
       'action',
       'actorId',
+      'actorName',
       'after',
       'before',
       'createdAt',
@@ -117,7 +124,11 @@ describe('RF-45 contratos e lista permitida', () => {
     expect(auditQuerySchema.parse({})).toEqual({ limit: 20 });
   });
   it('rejeita ator comum antes de gravar e não imprime erros brutos de persistência', async () => {
-    const tx = {} as Prisma.TransactionClient;
+    // A sessão (req.user) carrega apenas id/admin; o nome do ator é resolvido no
+    // banco dentro da transação, por isso o stub precisa expor user.findUniqueOrThrow.
+    const tx = {
+      user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ name: actor.actorName }) },
+    } as unknown as Prisma.TransactionClient;
     await expect(auditService.record(tx, { ...actor, admin: false }, event)).rejects.toMatchObject({
       status: 403,
     });

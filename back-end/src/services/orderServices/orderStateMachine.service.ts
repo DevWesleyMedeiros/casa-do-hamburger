@@ -3,8 +3,8 @@ import type { OrderStatus } from '../../../generated/prisma/index.js';
 /**
  * O "mapa oficial" da máquina de estados.
  * Chave = status atual. Valor = lista de status para onde é permitido ir a partir dali.
- * TypeScript exige que TODAS as chaves do enum OrderStatus existam aqui — se um novo
- * status for adicionado ao enum e você esquecer de mapeá-lo, o compilador vai reclamar.
+ * TypeScript exige que TODAS as chaves do enum OrderStatus existam aqui.
+ * Se um novo status for adicionado ao enum e você esquecer de mapeá-lo, o compilador vai reclamar.
  * RN-ORDER-05 + Seção 8 (diagrama de estados) da REGRAS_DE_NEGOCIO.md
  */
 const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -36,14 +36,14 @@ export const OrderServiceMachine = {
    * e sem efeito colateral. Pode ser testada sem try/catch.
    */
   isValidTransition: (from: OrderStatus, to: OrderStatus): boolean => {
-    if (from === to) return false;
-    // ficar no mesmo status não é uma transição — é um no-op (não transacionar de um state para outro. Ex.: um PREPARING para outro PREPARING), e é rejeitado explicitamente
+    if (from === to) return false; // ficar no mesmo status não é uma transição — é um no-op (não transacionar de um state para outro. Ex.: um PREPARING para outro PREPARING), e é rejeitado explicitamente
     return ALLOWED_TRANSITIONS[from].includes(to);
   },
 
   /**
    * A "guarda": usa isValidTransition por dentro, mas transforma o resultado
-   * em uma decisão de fluxo (fail-fast). Função IMPURA — pode lançar exceção,
+   * em uma decisão de fluxo (fail-fast).
+   * Função IMPURA — pode lançar exceção,
    * então é testada com expect(() => ...).toThrow(...).
    */
   assertValidTransition: (from: OrderStatus, to: OrderStatus): void => {

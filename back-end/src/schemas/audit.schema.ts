@@ -59,7 +59,11 @@ export const auditEventSchema = z
   });
 export type AuditEvent = z.infer<typeof auditEventSchema>;
 export const sanitizeAuditEvent = (input: unknown): AuditEvent => auditEventSchema.parse(input);
-export const auditContextSchema = z.object({ actorId: z.uuid(), requestId: z.uuid() });
+export const auditContextSchema = z.object({
+  actorId: z.uuid(),
+  requestId: z.uuid(),
+  actorName: z.string().max(80),
+});
 
 const cursorValueSchema = z.strictObject({ createdAt: z.iso.datetime(), id: z.uuid() });
 export type AuditCursor = z.infer<typeof cursorValueSchema>;
@@ -84,6 +88,7 @@ export const auditQuerySchema = z
     entityType: z.enum(['PRODUCT', 'ORDER']).optional(),
     entityId: entityId.optional(),
     actorId: z.uuid().optional(),
+    actorName: z.string().trim().min(1).max(80).optional(),
     from: z.iso.datetime().optional(),
     to: z.iso.datetime().optional(),
     limit: z.coerce.number().int().min(1).max(100).default(20),
