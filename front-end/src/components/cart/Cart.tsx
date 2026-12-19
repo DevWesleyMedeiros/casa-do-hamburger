@@ -125,7 +125,7 @@ export const Cart = () => {
         <div className="border-brand-dark/20 mx-5 my-3 flex items-center justify-between border-t pt-3">
           <p className="text-brand-dark font-bold uppercase">Total</p>
 
-          <p className="text-brand-dark font-bold">{formatCurrency(totalPrice)}</p>
+          <p className="text-brand-dark font-bold">{formatCurrency(totalPrice / 10000)}</p>
         </div>
 
         <Button
