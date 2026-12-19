@@ -183,7 +183,7 @@ export const CardPedidos = ({
         <span className="text-xs font-semibold tracking-wide text-[#32343E]/85 uppercase">
           Total
         </span>
-        <span className="text-xl font-extrabold tabular-nums">{formatCurrency(total)}</span>
+        <span className="text-xl font-extrabold tabular-nums">{formatCurrency(total / 10000)}</span>
       </footer>
     </article>
   );

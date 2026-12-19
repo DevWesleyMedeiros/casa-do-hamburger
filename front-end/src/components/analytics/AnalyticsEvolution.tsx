@@ -22,9 +22,7 @@ export function AnalyticsEvolution({ series }: Readonly<{ series: AdminAnalytics
           aria-labelledby={`${id}-${field}`}
           className="w-full text-blue-400"
         >
-          <title id={`${id}-${field}`}>
-            {label}. Valores por dia disponíveis na tabela abaixo.
-          </title>
+          <title id={`${id}-${field}`}>{label}. Valores por dia disponíveis na tabela.</title>
           <path d="M20 20V150H580" fill="none" stroke="#64748b" />
           <polyline points={points} fill="none" stroke="currentColor" strokeWidth="3" />
           {series.length === 1 && (
@@ -79,7 +77,7 @@ export function AnalyticsEvolution({ series }: Readonly<{ series: AdminAnalytics
                     {analyticsDate(day.date)}
                   </th>
                   <td className="p-2">{day.orders}</td>
-                  <td className="p-2">{analyticsCurrency(day.orderValueInCents)}</td>
+                  <td className="p-2">{analyticsCurrency(day.orderValueInCents / 10000)}</td>
                 </tr>
               ))}
             </tbody>

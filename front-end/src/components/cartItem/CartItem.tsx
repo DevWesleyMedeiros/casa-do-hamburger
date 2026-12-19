@@ -31,7 +31,7 @@ export const CartItem = ({ id, name, price, images, quantity }: CartItemProps) =
       {/* flex-1 seta o conteiner item-cart para main e joga o botão para baixo */}
       <div className="texto mx-2 flex flex-1 flex-col gap-0.5 py-1.5">
         <p className="title text-brand-dark text-sm font-bold uppercase">{name}</p>
-        <p className="price text-sm text-[#848484]">{formatCurrency(subtotal)}</p>
+        <p className="price text-sm text-[#848484]">{formatCurrency(subtotal / 10000)}</p>
         <div className="chevrons mt-1 flex h-4.75 w-22.75 items-center gap-2">
           <CircleChevronLeft
             color="white"
