@@ -34,7 +34,7 @@ function EventSummary({ event }: Readonly<{ event: AuditLog }>) {
   const product = event.after ?? event.before;
   return (
     <p>
-      {product.name} · {product.category} · {formatCurrency(product.price / 100)}
+      {product.name} · {product.category} · {formatCurrency(product.price / 10000)}
     </p>
   );
 }
