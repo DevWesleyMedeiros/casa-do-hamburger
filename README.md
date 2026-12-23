@@ -529,6 +529,10 @@ Abaixo, estão alguns demonstrativos da aplicação funcionando em desenvolvimen
 
 https://github.com/user-attachments/assets/f703e712-efbb-4222-b4a9-077a254635f5
 
+### Demo Cadastro de nova bebida
+
+https://github.com/user-attachments/assets/f4df7dbe-6121-4486-ba12-6155fd7ba9b6
+
 ### Demo Cadastro de uma porção e exclusão de um hambúrguer
 
 https://github.com/user-attachments/assets/7620e08c-5785-4cc6-9851-c272b56a97e7
