@@ -541,9 +541,13 @@ https://github.com/user-attachments/assets/f4df7dbe-6121-4486-ba12-6155fd7ba9b6
 
 https://github.com/user-attachments/assets/7620e08c-5785-4cc6-9851-c272b56a97e7
 
-### Demo Gerenciamento de Orderns por usuários
+### Demo Gerenciamento de Ordens por usuários
 
 https://github.com/user-attachments/assets/9b118d56-0f0f-49fa-aa59-99bf1dc85f89
+
+### Demo Gerenciamento de pedidos e máquina de estados
+
+https://github.com/user-attachments/assets/d6908a65-f9c3-4eb4-a61e-5f67a4d49903
 
 ### Autenticação
 
