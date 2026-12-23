@@ -525,7 +525,11 @@ A aplicação frontend fica disponível em `http://localhost:5173`.
 
 Abaixo, estão alguns demonstrativos da aplicação funcionando em desenvolvimento. Os vídeos demonstram algumas das principais funcionalidades do projeto, não se limitando a elas. 
 
-### Cadastro de uma porção e exclusão de um hambúrguer
+### Demo Visão geral do projeto
+
+https://github.com/user-attachments/assets/f703e712-efbb-4222-b4a9-077a254635f5
+
+### Demo Cadastro de uma porção e exclusão de um hambúrguer
 
 https://github.com/user-attachments/assets/7620e08c-5785-4cc6-9851-c272b56a97e7
 
