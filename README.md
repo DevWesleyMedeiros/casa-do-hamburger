@@ -529,9 +529,25 @@ Abaixo, estão alguns demonstrativos da aplicação funcionando em desenvolvimen
 
 https://github.com/user-attachments/assets/f703e712-efbb-4222-b4a9-077a254635f5
 
+### Demo login usuário local e login usuário Google
+
+https://github.com/user-attachments/assets/4974f702-13d4-4459-bd3b-45f4e64c23db
+
+### Demo Cadastro de nova bebida
+
+https://github.com/user-attachments/assets/f4df7dbe-6121-4486-ba12-6155fd7ba9b6
+
 ### Demo Cadastro de uma porção e exclusão de um hambúrguer
 
 https://github.com/user-attachments/assets/7620e08c-5785-4cc6-9851-c272b56a97e7
+
+### Demo Gerenciamento de Ordens por usuários
+
+https://github.com/user-attachments/assets/9b118d56-0f0f-49fa-aa59-99bf1dc85f89
+
+### Demo Gerenciamento de pedidos e máquina de estados
+
+https://github.com/user-attachments/assets/d6908a65-f9c3-4eb4-a61e-5f67a4d49903
 
 ### Autenticação
 
