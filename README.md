@@ -521,9 +521,13 @@ A aplicação frontend fica disponível em `http://localhost:5173`.
 
 ---
 
-## 📸 Galeria de telas
+## 📸 Demonstrações
 
-Abaixo estão algumas telas representativas da experiência atual da aplicação, organizadas por contexto de uso. Essas imagens foram colocadas aqui com intuito de mostrar o andamento e das funcionalidade do projeto, antes do deploy na web
+Abaixo, estão alguns demonstrativos da aplicação funcionando em desenvolvimento. Os vídeos demonstram algumas das principais funcionalidades do projeto, não se limitando a elas. 
+
+### Cadastro de uma porção e exclusão de um hambúrguer
+
+https://github.com/user-attachments/assets/7620e08c-5785-4cc6-9851-c272b56a97e7
 
 ### Autenticação
 
