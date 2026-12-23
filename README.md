@@ -541,6 +541,10 @@ https://github.com/user-attachments/assets/f4df7dbe-6121-4486-ba12-6155fd7ba9b6
 
 https://github.com/user-attachments/assets/7620e08c-5785-4cc6-9851-c272b56a97e7
 
+### Demo Gerenciamento de Orderns por usuários
+
+https://github.com/user-attachments/assets/9b118d56-0f0f-49fa-aa59-99bf1dc85f89
+
 ### Autenticação
 
 | Tela               | Visual                                                                                  |
