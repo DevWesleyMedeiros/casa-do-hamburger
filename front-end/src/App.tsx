@@ -12,7 +12,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Toaster position="top-center" richColors duration={3000} />
+        <Toaster position="top-center" richColors duration={1500} />
         <AuthGate>
           <AppRoutes></AppRoutes>
         </AuthGate>
