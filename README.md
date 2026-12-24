@@ -1,18 +1,14 @@
 # 🍔 Casa do Hamburguer
 
-Estabilidade de 30/10/2026: correções de pedidos, valores BRL, recuperação,
-atualização da auditoria, notificações e isolamento de sessão implementadas na
-branch `feat/order-stability-customer-dashboard`. Regressão local sem banco:
-107 testes backend e 49 frontend aprovados. **Checkpoint pendente:** não há
-PostgreSQL descartável autorizado; integração, E2E, persistência real e recebimento
-de e-mail não foram validados nesta execução. As novas features solicitadas ainda
-não foram iniciadas. Consulte o [Guia de Validação](docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md)
-e o [relatório incremental](docs/reports/order-stability-customer-dashboard.md).
-As seções e screenshots históricas abaixo não certificam validações desta rodada.
+O sistema inclui gestão de pedidos, métricas operacionais administrativas (RF-44)
+e auditoria persistente de ações administrativas (RF-45). O painel de métricas está
+implementado e permanece em validação conforme os requisitos; os relatórios registram
+evidências e limites de cada entrega.
 
-RF-44: [contrato, dashboard administrativo e execução segura dos testes E2E](docs/reports/RF-44-admin-analytics.md).
-
-RF-45: [auditoria administrativa, correções monetárias e navegação responsiva](docs/reports/RF-45-admin-audit.md).
+- [RF-44 — Analytics administrativo](docs/reports/RF-44-admin-analytics.md)
+- [RF-45 — Auditoria administrativa](docs/reports/RF-45-admin-audit.md)
+- [Guia de validação](docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md)
+- [Relatório de estabilidade e isolamento de sessão](docs/reports/order-stability-customer-dashboard.md)
 
 > Projeto fullstack de e-commerce para hamburgueria com autenticação multi-provedor, catálogo dinâmico, carrinho de compras, gestão de pedidos, sistema de recuperação de senha e upload de imagens escalável. Aplicação construída com arquitetura de camadas, validação em múltiplas camadas, segurança OWASP e testes automatizados.
 
@@ -27,13 +23,16 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 ✅ **Autenticação e autorização** completa com múltiplos provedores
 ✅ **Login social** com Google + Firebase integration
 ✅ Avatares de perfil para contas locais e Google, com upload de foto própria
-✅ **Recuperação de senha** com envio de email via Resend
+✅ **Recuperação de senha local** por token de uso único com expiração de 30 minutos e e-mail via Resend
 🔵 **Verificação de email:** entidade/repositório existentes; fluxo de usuário ainda não conectado
 ✅ **Rate limiting** e proteção contra força bruta
 ✅ Upload de imagens com validação de magic bytes e Cloudinary
 ✅ Carrinho atrelado ao usuário (persistido no banco)
 ✅ Módulo de pedidos concluído com máquina de estados, controle administrativo e notificação por email
 ✅ Checkout integrado ao carrinho e cards de pedidos com dados do cliente e dos produtos
+✅ Preços e totais persistidos em inteiros de centavos; o backend recalcula o pedido com dados confiáveis do catálogo/carrinho
+🟡 **Métricas administrativas** com filtros por período e agregações de pedidos; implementação em validação
+✅ **Auditoria administrativa** com histórico persistente e consulta protegida
 ✅ SEO básico com metadados por página, sitemap e dados estruturados
 ✅ Backend com camadas bem definidas (Controller → Service → Repository)
 ✅ Testes de integração implementados com Vitest + Supertest
@@ -47,13 +46,16 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 ### 🔐 Autenticação e autorização
 
 - ✅ Cadastro local com validação de força de senha
-- ✅ Login com Google (OAuth 2.0) + Firebase Admin
+- ✅ Login Google pelo Firebase Authentication; o backend verifica o ID token com Firebase Admin e só vincula contas com e-mail verificado
 - ✅ Autenticação JWT com cookie httpOnly, secure e SameSite
 - ✅ Middleware de autenticação e role-based access (admin)
+- ✅ A API consulta conta ativa e privilégio atual no banco; um papel antigo dentro do JWT não concede acesso administrativo
 - ✅ Rate limiting em rotas sensíveis (login, cadastro, reset)
-- ✅ Recuperação de senha com token único e expiração (30min)
+- ✅ Recuperação de senha para contas locais, com token opaco armazenado como hash, uso único, expiração em 30 minutos e resposta que não revela se o e-mail existe
+- 🔵 Revogação das sessões já abertas após redefinir senha ainda não está implementada (ADR-0005)
 - 🔵 Verificação de email: scaffolding existente, sem fluxo conectado
 - ✅ Logout seguro com limpeza de cookies
+- ✅ Logout e troca de sessão cancelam consultas e limpam o cache privado para impedir que dados da conta anterior reapareçam em telas abertas
 - ✅ Persistência de provedor (LOCAL/GOOGLE) por usuário
 - ✅ Avatar de perfil com upload de imagem para Cloudinary; contas Google usam a foto validada do provedor quando não há avatar próprio
 - ✅ Atualização do avatar pela interface do perfil, com validação de formato e limite de 5 MB
@@ -85,14 +87,28 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 - ✅ `OrderItem` com snapshots de nome, preço, imagem e quantidade no momento da compra para preservar integridade mesmo após alterações no catálogo
 - ✅ `Order.customerName` registra o nome do cliente no momento da compra; os cards exibem cliente, nome e quantidade dos produtos, status, data, horário e total
 - ✅ Cálculo de subtotal e total persistidos no pedido e checkout com montagem do pedido a partir do carrinho do usuário
-- ✅ Serviço de notificação `notifyOrderStatusChanged` com envio de e-mail transacional para o dono do pedido quando o status muda
+- ✅ Serviço de notificação `notifyOrderStatusChanged` envia e-mail transacional ao dono após mudanças de status e cancelamentos confirmados; falha de e-mail não desfaz o pedido
 - ✅ Integração com Resend para email de atualização de pedido, mantendo o fluxo de status desacoplado da transação principal do banco
 - ✅ Listagem administrativa com filtro por status e interface frontend para acompanhamento visual dos pedidos
 - ✅ Índices de banco para consultas rápidas por usuário e status do pedido
 
+### 📊 Métricas administrativas — `/admin/analytics`
+
+- 🟡 A navegação administrativa abre Métricas e Auditoria no desktop e no menu móvel.
+- 🟡 A página administrativa apresenta total de pedidos, distribuição pelos cinco status, valor dos pedidos não cancelados e ticket médio simulado.
+- 🟡 Filtros incluem os últimos 7 ou 30 dias e um intervalo personalizado inclusivo no início e exclusivo no fim, no fuso `America/Sao_Paulo`, limitado a 366 dias.
+- 🟡 A evolução diária aparece em gráficos SVG e em uma tabela acessível. A API agrupa os dados no PostgreSQL e retorna somente agregados, sem enviar pedidos individuais ou dados pessoais ao navegador.
+- 🟡 Pedidos cancelados entram nas contagens, mas não no valor nem no ticket médio. Os valores usam centavos e não representam receita recebida, pois o pagamento continua simulado.
+- 🟡 A página é exclusiva para administradores. React Query mantém cache privado por usuário, sessão e período, atualiza dados vencidos ao refocar e invalida métricas após mudanças locais de pedidos.
+- A validação e os limites da entrega estão no [relatório RF-44](docs/reports/RF-44-admin-analytics.md) e na [ADR-0006](docs/architecture/adr/0006-dashboard-analytics-administrativo.md).
+
 ### 🧾 Auditoria administrativa
 
-- ✅ Logs persistentes de ações administrativas sensíveis; cada registro preserva o ID do administrador e a área protegida exibe seu nome (`actorName`)
+- ✅ A página `/admin/audit-logs`, acessível pela navegação administrativa, consulta registros persistentes de criação/exclusão de produtos e mudanças/cancelamentos administrativos de pedidos.
+- ✅ Cada evento guarda o ID estável do administrador (`actorId`), seu nome no momento do registro (`actorName`), a entidade, a ação, o horário e um resumo permitido dos valores anteriores/novos. A consulta não expõe perfil, credenciais ou payloads completos.
+- ✅ A tela filtra por ação, tipo de entidade e período, navega por cursor e apresenta estados de carregamento, vazio e erro com nova tentativa. A API exige sessão e privilégio administrativo atuais e envia `private, no-store`.
+- ✅ A alteração administrativa e o evento de auditoria são gravados na mesma transação; se a gravação do evento falha, a alteração do banco é revertida. O cancelamento do cliente não é registrado como ação administrativa.
+- A política, os limites operacionais e a evidência de validação estão no [relatório RF-45](docs/reports/RF-45-admin-audit.md) e na [ADR-0007](docs/architecture/adr/0007-auditoria-administrativa-persistente.md).
 
 ### 🔎 SEO básico
 
@@ -103,11 +119,11 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 
 ### 🛠️ Ferramentas de desenvolvimento
 
-- ✅ Testes de integração com Vitest
+- ✅ Testes unitários e de integração com Vitest; jornadas de navegador com Playwright
 - ✅ ESLint com plugin de segurança
 - ✅ Prisma ERD generator para documentação
-- ✅ Husky-ready (pre-commit hooks)
-- ✅ CI/CD preparado para deploy
+- ✅ Hook de pre-commit versionado e quality gate local
+- ✅ CI com lint, formatação, testes e build; não há workflow ativo de deploy
 
 ---
 
@@ -153,32 +169,36 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 ### Frontend da aplicação
 
 ```text
-src/
-├── components/
-├── pages/
+front-end/src/
+├── pages/                 # telas públicas, pedidos e administração
+│   └── admin/             # Analytics e AuditLogs
+├── components/            # catálogo, carrinho, pedidos e gráficos
+├── hook/                  # consultas e mutations TanStack Query
 ├── shared/
-│   ├── components/
-│   ├── routes/
-│   ├── schemas/
-│   ├── services/
-│   └── stores/
-├── hook/
-├── styles/
-└── types/
+│   ├── routes/            # rotas React Router
+│   ├── schemas/           # validação de formulários e contratos
+│   ├── services/api/      # chamadas HTTP por domínio
+│   └── stores/            # estado de interface em Zustand
+└── types/                 # tipos e schemas de resposta
 ```
 
 ### Backend da API
 
 ```text
-src/
-├── controllers/
-├── middlewares/
-├── repositories/
-├── routes/
-├── schemas/
-├── services/
-├── config/
-└── errors/
+back-end/src/
+├── routes/                # composição dos endpoints e middlewares
+├── controllers/           # entrada e saída HTTP
+├── services/              # regras de negócio e orquestração
+├── repositories/          # acesso ao Prisma e transações
+├── schemas/               # validação de body, query e parâmetros
+├── dtos/                  # contratos explícitos de resposta
+├── middlewares/           # sessão, autorização e erros
+├── config/                # JWT e ambiente
+└── tests/                 # suites unitárias e de integração
+
+back-end/prisma/
+├── schema.prisma          # modelo PostgreSQL
+└── migrations/            # histórico de alterações do schema e dados
 ```
 
 ### 🎯 Padrões e boas práticas adotadas
@@ -187,7 +207,7 @@ src/
 
 - **Arquitetura em camadas**: Controllers (roteamento) → Services (regra de negócio) → Repositories (persistência)
 - **Tratamento de erros centralizado**: Classe `AppError` + middleware errorHandler
-- **Validação em duas camadas**: Zod schemas no frontend *e* backend
+- **Validação em duas camadas**: Zod schemas no frontend _e_ backend
 - **Tratamento de erros Prisma**: Tradução de erros do banco para erros de aplicação
 - **AsyncHandler**: Wrapper para evitar try/catch repetitivo nas rotas
 - **Rate limiting**: express-rate-limit para proteger endpoints sensíveis
@@ -198,7 +218,7 @@ src/
 
 - **React Query**: Cache e sincronização de dados assíncronos
 - **Zustand**: Estado global apenas para UI (não duplicar cache do servidor)
-- **Axios Interceptor**: Tratamento automático de tokens e erros
+- **Axios**: Chamadas à API com cookie de sessão; respostas de sessões antigas são canceladas/rejeitadas
 - **React Hook Form + Zod**: Validação de formulários performática
 - **React Router**: Proteção de rotas com AuthGate
 - **Sonner**: Feedback visual de sucesso/erro
@@ -221,26 +241,29 @@ src/
 
 #### Testes implementados
 
-- Testes de integração no backend: `googleAuth.test.ts`, `loginLimiter.test.ts`, `passwordReset.test.ts`
-- Testes unitários no frontend: API services com `GoogleLogin.test.ts`
-- Cobertura configurada com `vitest --coverage`
+- Testes unitários backend em `back-end/src/tests/unit/`, incluindo pedidos, recuperação de senha, auditoria, analytics e autorização de sessão.
+- Testes de integração backend em `back-end/src/tests/integration/`, incluindo PostgreSQL para pedidos, analytics e auditoria.
+- Testes de interface frontend com Vitest/Testing Library e jornadas E2E com Playwright.
+- Cobertura configurada pelo Vitest; a existência de testes não certifica execução ou validação em ambiente real.
 - Linting: ESLint com regras de segurança (eslint-plugin-security)
 
 #### Comandos de teste
 
-Os comandos backend sem filtro incluem integração e limpeza de dados. Execute-os
-somente após comprovar banco descartável e autorização temporária conforme o
-[Guia de Validação](docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md). Para validação sem
-banco, use `bun --no-env-file run test -- src/tests/unit`.
+As suítes de integração backend podem limpar dados. Execute testes com banco
+somente após comprovar um PostgreSQL descartável e a guarda/autorização descritas
+no [Guia de Validação](docs/qa/GUIA_VALIDACAO_FUNCIONALIDADES.md). Para rodar os
+unitários sem carregar `.env`, use `bun --no-env-file run test -- src/tests/unit`.
 
 ```bash
 cd back-end
-bun run test              # Todos os testes
-bun run test:coverage     # Relatório de cobertura
-bun run test:integration  # Apenas testes de integração
+bun --no-env-file run test -- src/tests/unit  # Unitários sem carregar .env
+bun run build
 
 cd front-end
-bun run test             # Testes frontend
+bun --no-env-file run test:run
+bun run build
+bun run test:e2e:typecheck
+bun run test:e2e         # Somente com banco descartável autorizado
 ```
 
 ### 🏗️ Arquitetura geral do sistema
@@ -248,32 +271,34 @@ bun run test             # Testes frontend
 ```mermaid
 flowchart TB
     subgraph Frontend[Frontend Layer]
-        UI[React 19 + Vite]
-        RQ["React Query (Cache)"]
-        ZST["Zustand (UI State)"]
-        RT[React Router]
+        UI[React and Vite]
+        RQ["TanStack Query: server state and private cache"]
+        ZST["Zustand: interface state"]
+        RT["React Router: public and admin pages"]
     end
-    
-    subgraph Backend[Backend Layer]
+
+    subgraph Backend[Express API]
+        MW["Routes and middleware: validation, session, admin access"]
         CT[Controllers]
-        SV["Services (Regras de Negócio)"]
-        RP["Repositories (Dados)"]
-        MW[Middlewares]
+        SV["Services: business rules"]
+        RP["Repositories: Prisma and transactions"]
     end
-    
+
     subgraph Infra[Infraestrutura & Serviços]
         DB[(PostgreSQL + Prisma)]
         CLD["Cloudinary (Imagens)"]
-        RSM["Resend (Emails)"]
-        FBA["Firebase Admin (Google OAuth)"]
+        RSM["Resend (e-mails)"]
+        FB["Firebase Authentication"]
+        FBA["Firebase Admin: token verification"]
     end
-    
-    UI --> RQ --> AX["Axios Interceptor"] --> CT
-    CT --> SV --> RP --> DB
-    MW -->|auth, rate-limit, upload| CT
+
+    UI --> RQ --> AX[Axios] --> MW --> CT --> SV --> RP --> DB
+    UI --> RT
+    UI --> ZST
+    FB -->|Firebase ID token| AX
+    SV -->|verify ID token| FBA
     SV --> CLD
     SV --> RSM
-    SV --> FBA
 ```
 
 ### 📊 Modelo de dados — Entidades e relacionamentos
@@ -289,10 +314,11 @@ erDiagram
         AuthProviders provider
         string avatarUrl
         string avatarKey
+        datetime deletedAt
         datetime createdAt
         datetime updatedAt
     }
-    
+
     Products {
         cuid id PK
         string name
@@ -301,7 +327,7 @@ erDiagram
         string category
         datetime createAt
     }
-    
+
     ProductsImage {
         cuid id PK
         string url
@@ -311,7 +337,7 @@ erDiagram
         boolean isPrimary
         string productId FK
     }
-    
+
     CartItem {
         cuid id PK
         string userId FK
@@ -319,16 +345,17 @@ erDiagram
         int quantity
         datetime createdAt
     }
-    
+
     Order {
-        cuid id PK
+        uuid id PK
         string userId FK
         string customerName
         OrderStatus status
         int total
+        datetime deletedAt
         datetime createdAt
     }
-    
+
     OrderItem {
         cuid id PK
         string orderId FK
@@ -338,7 +365,7 @@ erDiagram
         int quantity
         int subtotal
     }
-    
+
     PasswordResetToken {
         cuid id PK
         string userId FK
@@ -346,7 +373,29 @@ erDiagram
         datetime expiresAt
         datetime usedAt
     }
-    
+
+    Payment {
+        uuid id PK
+        string orderId FK
+        PaymentStatus status
+        string gatewayProvider
+        string gatewayId
+        datetime createdAt
+    }
+
+    AuditLog {
+        uuid id PK
+        string actorId
+        string actorName
+        AuditAction action
+        AuditEntityType entityType
+        string entityId
+        json before
+        json after
+        string requestId
+        datetime createdAt
+    }
+
     User ||--o{ CartItem : "possui"
     User ||--o{ Order : "cria"
     User ||--o{ PasswordResetToken : "solicita"
@@ -354,6 +403,7 @@ erDiagram
     Products ||--o{ CartItem : "adiciona"
     Products ||--o{ OrderItem : "pertence"
     Order ||--o{ OrderItem : "contém"
+    Order ||--o| Payment : "tem pagamento simulado"
 ```
 
 ### 🔄 Fluxo de autenticação e dados
@@ -361,26 +411,106 @@ erDiagram
 ```mermaid
 sequenceDiagram
     actor Usuário
-    participant Frontend
+    participant Frontend as Navegador
+    participant Firebase as Firebase Authentication
     participant API
-    participant DB
-    participant AuthServ
-    
-    Usuário->>Frontend: Tenta logar (email/senha ou Google)
-    Frontend->>API: POST /auth/login ou /google/login
-    API->>AuthServ: Valida credenciais / token Google
-    AuthServ->>DB: Busca usuário
-    DB-->>AuthServ: Retorna dados
-    AuthServ->>API: Gera JWT (15d)
-    API->>Frontend: Define cookie httpOnly
-    Frontend->>API: Requisições autenticadas (Authorization Header + Cookie)
-    API->>AuthServ: Valida JWT no middleware
-    AuthServ-->>API: Token válido
+    participant Auth as Serviço de autenticação
+    participant DB as PostgreSQL
+
+    Usuário->>Frontend: Inicia login local ou Google
+    alt Conta local
+        Frontend->>API: Envia credenciais de login
+        API->>Auth: Valida senha com bcrypt
+    else Conta Google
+        Frontend->>Firebase: Autentica com Google
+        Firebase-->>Frontend: Retorna Firebase ID token
+        Frontend->>API: Envia ID token ao backend
+        API->>Auth: Solicita verificação da identidade
+        Auth->>Firebase: Firebase Admin verifica o ID token
+        Firebase-->>Auth: Identidade e e-mail verificado
+    end
+    Auth->>DB: Consulta/vincula usuário e privilégio atual
+    DB-->>Auth: Retorna identidade da aplicação
+    Auth->>API: Emite JWT de sessão próprio
+    API-->>Frontend: Define cookie httpOnly
+    Frontend->>API: Requisição autenticada com cookie enviado pelo navegador
+    API->>DB: Verifica usuário ativo e privilégio atual
     API->>DB: Busca dados solicitados
     DB-->>API: Retorna dados
     API-->>Frontend: Resposta JSON
     Frontend-->>Usuário: Renderiza dados
 ```
+
+### 📊 Fluxo de dados das métricas administrativas
+
+```mermaid
+sequenceDiagram
+    actor Admin as Administrador
+    participant UI as Analytics.tsx
+    participant Query as useAdminAnalytics
+    participant API as GET /admin/analytics/summary
+    participant Service as Admin analytics service
+    participant Repo as Repository
+    participant DB as PostgreSQL
+
+    Admin->>UI: Abre /admin/analytics e escolhe o período
+    UI->>Query: Solicita de/to (datas civis)
+    Query->>API: GET com from e to; chave privada por usuário/sessão/período
+    API->>API: requireAuth e requiredAdmin
+    API->>Service: Valida intervalo (1–366 dias)
+    Service->>Repo: Solicita agregação
+    Repo->>DB: Uma consulta agrupa pedidos por dia local e status
+    Note over DB: Usa createdAt, status atual e America/Sao_Paulo
+    DB-->>Repo: Contagens e valores agregados
+    Repo-->>Service: Resultados em inteiros de centavos
+    Service->>Service: Inclui dias/status vazios e calcula total/ticket
+    Service-->>API: DTO sem pedidos individuais ou PII
+    API-->>Query: Resposta private, no-store
+    Query-->>UI: Atualiza cards, distribuição, gráficos e tabela
+    Note over Query: Cache privado por 30 s; refoco revalida e mutations de pedidos invalidam
+```
+
+Os cancelados permanecem na contagem por status, mas ficam fora do valor e do
+ticket médio. O intervalo selecionado é `[início, fim)`; os presets incluem hoje.
+Esses valores descrevem pedidos simulados, não receita recebida.
+
+### 🧾 Fluxo de gravação e consulta da auditoria
+
+```mermaid
+sequenceDiagram
+    actor Admin as Administrador
+    participant UI as Administração
+    participant API as API Express
+    participant Service as Service de produto/pedido
+    participant Audit as auditService
+    participant DB as PostgreSQL
+    participant Query as useAuditLogs
+
+    Admin->>UI: Cria/remove produto ou altera/cancela pedido
+    UI->>API: Envia mutation autenticada
+    API->>API: requireAuth e valida admin atual
+    API->>Service: Executa regra da operação
+    Service->>DB: Abre transação e aplica alteração
+    Service->>Audit: Monta evento permitido na mesma transação
+    Audit->>DB: Grava actorId, actorName, ação, entidade e resumo permitido
+    DB-->>Service: Confirma alteração e evento juntos
+    Service-->>UI: Retorna sucesso após commit
+
+    Admin->>UI: Abre /admin/audit-logs ou aplica filtros
+    UI->>Query: Solicita ação, entidade, período e cursor
+    Query->>API: GET /admin/audit-logs
+    API->>API: Exige sessão/admin; valida filtros e cursor
+    API->>DB: Consulta ordenada por data/ID com limite e cursor
+    DB-->>API: Registros da página
+    API-->>Query: DTO { items, nextCursor }, private/no-store
+    Query-->>UI: Mostra responsável, ação, entidade e resumo
+    Note over Query: Cache privado por usuário/sessão/filtros; troca de sessão limpa dados antigos
+```
+
+Se a gravação do evento falhar, a transação reverte a operação administrativa. O
+endpoint de leitura retorna páginas de até 100 eventos (20 por padrão); o cursor
+combina data e ID para manter a ordem estável. O backend aceita filtros adicionais
+por ID da entidade e ator; a interface expõe ação, tipo da entidade e período.
 
 ### Fluxo principal do usuário
 
@@ -511,6 +641,8 @@ A aplicação frontend fica disponível em `http://localhost:5173`.
 4. Itens de pedido permanecem mesmo que o produto seja deletado (snapshot)
 5. Emails de login social são únicos, não podem duplicar contas locais
 6. Upload de imagens só aceita formatos: JPG, PNG, WebP (validação server-side)
+7. Métricas administrativas agrupam pedidos por criação e status atual; cancelados não compõem o valor simulado nem o ticket médio
+8. Ações administrativas de produto e pedido são registradas com o ator e o resumo permitido na mesma transação da alteração
 
 ---
 
@@ -527,7 +659,7 @@ A aplicação frontend fica disponível em `http://localhost:5173`.
 
 ## 📸 Demonstrações
 
-Abaixo, estão alguns demonstrativos da aplicação funcionando em desenvolvimento. Os vídeos demonstram algumas das principais funcionalidades do projeto, não se limitando a elas. 
+Abaixo, estão alguns demonstrativos da aplicação funcionando em desenvolvimento. Os vídeos demonstram algumas das principais funcionalidades do projeto, não se limitando a elas.
 
 ### Demo Visão geral do projeto
 
@@ -555,61 +687,62 @@ https://github.com/user-attachments/assets/d6908a65-f9c3-4eb4-a61e-5f67a4d49903
 
 ### Autenticação
 
-| Tela               | Visual                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| Login              | ![Tela de login](front-end/public/screenshots/logIn-screen.png)                         |
+| Tela  | Visual                                                          |
+| ----- | --------------------------------------------------------------- |
+| Login | ![Tela de login](front-end/public/screenshots/logIn-screen.png) |
 
-| Cadastro           | ![Tela de cadastro](front-end/public/screenshots/signUp-screen.png)                     |
+| Cadastro | ![Tela de cadastro](front-end/public/screenshots/signUp-screen.png) |
 
 | Validação de senha | ![Senha forte](<front-end/public/screenshots/password-strenght-meter(strong-pass).png>) |
 
-| Esqueceu a senha? | ![Esqueceu senha](<front-end/public/screenshots/forgot-password-screen.png>) |
+| Esqueceu a senha? | ![Esqueceu senha](front-end/public/screenshots/forgot-password-screen.png) |
 
 | Sugestão de senha forte | ![Popover de senha](<front-end/public/screenshots/sigUp-fomr(popover).png>) |
-| Reset Password Token | ![Reset Password Token](<front-end/public/screenshots/reset-password-token.png>) |
-| Reset Password Token | ![Reset Password Token](<front-end/public/screenshots/password-reset-screen.png>) |
-| Reset Password email | ![Reset Password Email](<front-end/public/screenshots/email-password-reset.png>) |
+| Reset Password Token | ![Reset Password Token](front-end/public/screenshots/reset-password-token.png) |
+| Reset Password Token | ![Reset Password Token](front-end/public/screenshots/password-reset-screen.png) |
+| Reset Password email | ![Reset Password Email](front-end/public/screenshots/email-password-reset.png) |
 
 ### Catálogo e experiência principal
 
-| Tela                                                | Visual                                                                                      |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Home sem autenticação (Hamburguers)                              | ![Home pública](front-end/public/screenshots/non-admin-login-hamburguers-homepage.png)                           |
+| Tela                                | Visual                                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| Home sem autenticação (Hamburguers) | ![Home pública](front-end/public/screenshots/non-admin-login-hamburguers-homepage.png) |
 
-| Home sem autenticação (bebidas) | ![Home pública](front-end/public/screenshots/non-login-bebidas-homepage.png)                           |
-| Home sem autenticação (porções) | ![Home pública](front-end/public/screenshots/non-login-porcoes-homepage.png)                           |
+| Home sem autenticação (bebidas) | ![Home pública](front-end/public/screenshots/non-login-bebidas-homepage.png) |
+| Home sem autenticação (porções) | ![Home pública](front-end/public/screenshots/non-login-porcoes-homepage.png) |
 
-| Home com usuário autenticado (hamburguers)              | ![Home autenticada](front-end/public/screenshots/admin-login-hamburguers-homepage.png)                        |
-| Home com usuário autentificado (bebidas) | ![Home autenticada](front-end/public/screenshots/admin-login-bebidas-homepage.png)                        |
-| Home com usuário autentificado (porções) | ![Home autenticada](front-end/public/screenshots/admin-login-porcoes-homepage.png)                        |
+| Home com usuário autenticado (hamburguers) | ![Home autenticada](front-end/public/screenshots/admin-login-hamburguers-homepage.png) |
+| Home com usuário autentificado (bebidas) | ![Home autenticada](front-end/public/screenshots/admin-login-bebidas-homepage.png) |
+| Home com usuário autentificado (porções) | ![Home autenticada](front-end/public/screenshots/admin-login-porcoes-homepage.png) |
 
 ### Carrinho
 
-| Carrinho em uso                                     | ![Carrinho com itens](front-end/public/screenshots/login-homepage-with-admin-role_cart.png) |
+| Carrinho em uso | ![Carrinho com itens](front-end/public/screenshots/login-homepage-with-admin-role_cart.png) |
 
-| Itens que serão pedidos | ![Adiciona Produtos](front-end/public/screenshots/items-que-serao-pedido.png)                    |
+| Itens que serão pedidos | ![Adiciona Produtos](front-end/public/screenshots/items-que-serao-pedido.png) |
 
-| Janela de adcionar produto                          | ![Adiciona Produtos](front-end/public/screenshots/add-product-modal.png)                    |
+| Janela de adcionar produto | ![Adiciona Produtos](front-end/public/screenshots/add-product-modal.png) |
 
-| Tratamento de erros na janela de adicionar produtos | ![Validações inputs](front-end/public/screenshots/add-product-modal(with_validation).png) |
+| Tratamento de erros na janela de adicionar produtos | ![Validações inputs](<front-end/public/screenshots/add-product-modal(with_validation).png>) |
 
 ### Pedidos e administração
 
 O controle dos pedidos é feito pelo administrador do sistema
+
 > obs.: onde está o id (valores aleatórios ao lado do status do produto) irá o nome do usuário que fez a ordem
 
-| Tela                    | Visual                                                                      |
-| ----------------------- | --------------------------------------------------------------------------- |
-| Gestão de pedidos (pendentes)   | ![Pedidos ](front-end/public/screenshots/cardPedidos-pendentes.png)                      |
+| Tela                          | Visual                                                              |
+| ----------------------------- | ------------------------------------------------------------------- |
+| Gestão de pedidos (pendentes) | ![Pedidos ](front-end/public/screenshots/cardPedidos-pendentes.png) |
 
-| Gestão de pedidos (preparando)  | ![Pedidos](front-end/public/screenshots/cardPedidos-sem-pedidos-preparando.png)                    |
+| Gestão de pedidos (preparando) | ![Pedidos](front-end/public/screenshots/cardPedidos-sem-pedidos-preparando.png) |
 
-| Gestão de pedidos (preparando)  | ![Pedidos](front-end/public/screenshots/cardPedidos-preparando.png)                    |
+| Gestão de pedidos (preparando) | ![Pedidos](front-end/public/screenshots/cardPedidos-preparando.png) |
 
-| Gestão de pedidos (prontos)     | ![Pedidos](front-end/public/screenshots/cardPedidos-prontos.png)                    |
+| Gestão de pedidos (prontos) | ![Pedidos](front-end/public/screenshots/cardPedidos-prontos.png) |
 
-| Gestão de pedidos (cancelados)  | ![Pedidos](front-end/public/screenshots/cardPedidos-cancelados.png)                    |
-| Gestão de pedidos (entregues)   | ![Pedidos](front-end/public/screenshots/cardPedidos-entregues.png)                    |
+| Gestão de pedidos (cancelados) | ![Pedidos](front-end/public/screenshots/cardPedidos-cancelados.png) |
+| Gestão de pedidos (entregues) | ![Pedidos](front-end/public/screenshots/cardPedidos-entregues.png) |
 
 ### Nomeação
 
