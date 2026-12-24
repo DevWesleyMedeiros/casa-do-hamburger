@@ -669,6 +669,10 @@ https://github.com/user-attachments/assets/f703e712-efbb-4222-b4a9-077a254635f5
 
 https://github.com/user-attachments/assets/4974f702-13d4-4459-bd3b-45f4e64c23db
 
+### Demo Testando Responsividade
+
+https://github.com/user-attachments/assets/31a142a0-a578-4bc2-8439-059ff899dd8a
+
 ### Demo Cadastro de nova bebida
 
 https://github.com/user-attachments/assets/f4df7dbe-6121-4486-ba12-6155fd7ba9b6
