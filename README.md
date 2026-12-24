@@ -455,7 +455,7 @@ sequenceDiagram
 
     Admin->>UI: Abre /admin/analytics e escolhe o período
     UI->>Query: Solicita de/to (datas civis)
-    Query->>API: GET com from e to; chave privada por usuário/sessão/período
+    Query->>API: GET com from e to, chave privada por usuário/sessão/período
     API->>API: requireAuth e requiredAdmin
     API->>Service: Valida intervalo (1–366 dias)
     Service->>Repo: Solicita agregação
@@ -467,7 +467,7 @@ sequenceDiagram
     Service-->>API: DTO sem pedidos individuais ou PII
     API-->>Query: Resposta private, no-store
     Query-->>UI: Atualiza cards, distribuição, gráficos e tabela
-    Note over Query: Cache privado por 30 s; refoco revalida e mutations de pedidos invalidam
+    Note over Query: Cache privado por 30 s, refoco revalida e mutations de pedidos invalidam
 ```
 
 Os cancelados permanecem na contagem por status, mas ficam fora do valor e do
@@ -499,12 +499,12 @@ sequenceDiagram
     Admin->>UI: Abre /admin/audit-logs ou aplica filtros
     UI->>Query: Solicita ação, entidade, período e cursor
     Query->>API: GET /admin/audit-logs
-    API->>API: Exige sessão/admin; valida filtros e cursor
+    API->>API: Exige sessão/admin e valida filtros e cursor
     API->>DB: Consulta ordenada por data/ID com limite e cursor
     DB-->>API: Registros da página
     API-->>Query: DTO { items, nextCursor }, private/no-store
     Query-->>UI: Mostra responsável, ação, entidade e resumo
-    Note over Query: Cache privado por usuário/sessão/filtros; troca de sessão limpa dados antigos
+    Note over Query: Cache privado por usuário/sessão/filtros, troca de sessão limpa dados antigos
 ```
 
 Se a gravação do evento falhar, a transação reverte a operação administrativa. O
