@@ -163,7 +163,7 @@ export function Analytics() {
           </button>
         </div>
         <p id="period-help" className="text-sm text-slate-300">
-          America/Sao_Paulo · Até 366 dias. O dia do fim não é incluído.
+          Até 366 dias. O dia do fim não é incluído.
         </p>
         <p
           id="period-error"
