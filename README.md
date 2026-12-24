@@ -689,6 +689,10 @@ https://github.com/user-attachments/assets/9b118d56-0f0f-49fa-aa59-99bf1dc85f89
 
 https://github.com/user-attachments/assets/d6908a65-f9c3-4eb4-a61e-5f67a4d49903
 
+## Demo rate limiter
+
+https://github.com/user-attachments/assets/ac7216b5-c343-4ac6-9170-5699aa1f9ed8
+
 ### Autenticação
 
 | Tela  | Visual                                                          |
