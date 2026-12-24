@@ -57,13 +57,13 @@ export const PasswordSuggestionPopover = ({ onApplyPassword }: PasswordSuggestio
       </button>
 
       {showPopover && (
-        <div className="mt-2 rounded-lg border border-white/12 bg-[#1f1d18] p-3">
+        <div className="mt-1 rounded-lg border border-white/12 bg-[#1f1d18] p-2">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="font-mono text-sm break-all text-white/80">{suggestedPassword}</p>
             <button
               type="button"
               onClick={handleCopyPassword}
-              className="shrink-0 text-white/40 transition-colors hover:text-[#F2DAAC]"
+              className="mt-8 shrink-0 text-white/40 transition-colors hover:text-[#F2DAAC]"
               aria-label="Copiar senha sugerida"
               title="Copiar senha"
             >

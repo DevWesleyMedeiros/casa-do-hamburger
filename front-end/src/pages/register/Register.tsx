@@ -102,7 +102,7 @@ export const Register = () => {
       toast('Login realizado');
       await establishSession(queryClient, result.user);
       reset();
-      navigate('/home');
+      void navigate('/home');
     } catch {
       console.error('[GoogleLogin] Erro no fluxo de popup');
       setBackendError('Ocorreu um erro inesperado. Tente novamente.');
