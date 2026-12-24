@@ -90,6 +90,10 @@ O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossist
 - ✅ Listagem administrativa com filtro por status e interface frontend para acompanhamento visual dos pedidos
 - ✅ Índices de banco para consultas rápidas por usuário e status do pedido
 
+### 🧾 Auditoria administrativa
+
+- ✅ Logs persistentes de ações administrativas sensíveis; cada registro preserva o ID do administrador e a área protegida exibe seu nome (`actorName`)
+
 ### 🔎 SEO básico
 
 - ✅ Título, descrição, diretiva de indexação, URL canônica e metadados Open Graph definidos por página
