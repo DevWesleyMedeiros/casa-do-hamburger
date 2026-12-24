@@ -3,7 +3,7 @@
 > **Tipo de documento:** Especificação de Requisitos + Regras de Negócio (BRD/SRS)
 > **Projeto:** Casa do Hambúrguer — Sistema de Pedidos para Hamburgueria (E-commerce de Food Service)
 > **Natureza:** Boilerplate reutilizável para aplicações de e-commerce/pedidos
-> **Versão:** 2.1.4
+> **Versão:** 2.1.5
 > **Status:** Reconciliação documental de 29/10/2026 com o código atual: segurança, dashboard RF-44, testes, guarda de banco e automação de qualidade. RF-44 e a validação final das correções de concorrência permanecem 🟡; refresh token, revogação após reset, pagamento real e demais recursos ausentes continuam 🔵. Consulte a seção 14.5 para distinguir implementação inspecionada, resultados registrados em relatórios e verificações desta revisão. As notas antigas do changelog são históricas.
 
 ---
@@ -32,6 +32,7 @@ para justificar a implementação existente.
 
 | Versão | Data | Mudança |
 | --- | --- | --- |
+| 2.1.5 | 23/12/2026 | RF-45 documenta `actorName` como nome do administrador registrado no evento; a migration preenche nomes legados recuperáveis e identifica os restantes antes de exigir valor não nulo. |
 | 2.1.4 | 29/10/2026 | RF-45 persistente com gravação transacional, consulta protegida e interface responsiva; corrigidos entrada/apresentação monetária e navegação mobile. Registros legados não foram convertidos. Evidências locais e limites no relatório RF-45. |
 | 2.1.3 | 29/10/2026 | Status reconciliados com o código: RN-AUTH-04/13 e RN-DTO-05 🟢; RNF-11/20 e RN-DATA-05 🟡 por entrega parcial. RF-44 detalhado como implementado em validação; RF-42 alinhado à edição de produtos ainda ausente. Atualizadas referências aos DTOs, testes Playwright, CI E2E, hook, quality gate e guarda de banco. Resultados históricos não foram tratados como verificações executadas nesta revisão. |
 | 2.1.2 | 28/10/2026 | Correções de atomicidade/concorrência, isolamento de caches privados, conta/privilégio atual na autenticação, vínculo Google sem sobrescrita e escape de HTML. Guarda de banco descartável adicionada. Integração e revogação de sessões após reset continuam pendentes (ADR-0004/0005 e relatório desta data). |
@@ -261,9 +262,13 @@ Evidências de consulta/DOM e bloqueio de persistência real estão no Guia de V
   `ORDER_CANCELLED`; cancelamento administrativo gera apenas o último evento.
   Cancelamento pelo cliente não é ação administrativa. Edição de produto continua
   pendente (RF-19/42), sem evento operacional de edição nesta versão.
-- Ator deriva da sessão validada; requestId do servidor, data do banco, entidade
-  identificada por ID histórico. Não registrar nome/e-mail de clientes nem copiar
-  requisições: produto limita nome/categoria/preço, pedido limita status.
+- Ator deriva da sessão validada; persistir o ID estável (`actorId`) e o nome do
+  administrador (`actorName`) consultado no momento do evento; requestId do servidor,
+  data do banco e entidade identificada por ID histórico. Não registrar nome/e-mail
+  de clientes nem copiar requisições: produto limita nome/categoria/preço, pedido
+  limita status. Registros anteriores sem nome são preenchidos na migration com o
+  nome disponível do ator; quando não houver usuário/nome recuperável, usar
+  `Administrador não identificado`.
 - Alteração de banco e evento usam a mesma transação. Falha de auditoria causa
   rollback. CAS de status preserva 409 e somente o vencedor grava evento. Repetição
   inválida não gera sucesso. Upload externo não participa do rollback PostgreSQL.
@@ -271,7 +276,8 @@ Evidências de consulta/DOM e bloqueio de persistência real estão no Guia de V
   validados de ação, tipo/ID de entidade, ator e intervalo ISO UTC `[from,to)` de
   até 366 dias. Cursor descendente por data/ID, limite padrão 20 e máximo 100.
   DTO mínimo; nenhuma API pública para criar/alterar/excluir registros.
-- UI `/admin/audit-logs` responsiva, com responsável identificado por ID estável,
+- UI `/admin/audit-logs` responsiva, com responsável exibido pelo nome `actorName`
+  registrado no evento; cada registro também preserva o ID estável (`actorId`), a
   ação, data, entidade e resumo dos campos permitidos; filtros de período UTC/tipo,
   paginação e loading/vazio/erro. Cache privado por usuário/admin/geração/filtros.
   Logout/troca/expiração cancelam e removem dados antigos; 403 oculta dados em cache.
