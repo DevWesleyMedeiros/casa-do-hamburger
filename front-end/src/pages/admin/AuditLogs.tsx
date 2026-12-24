@@ -120,7 +120,8 @@ export function AuditLogs() {
         </button>
       </div>
       <p className="text-sm text-slate-300">
-        Ações administrativas registradas. Datas e limites do período em UTC; o fim é exclusivo.
+        Ações administrativas registradas. Datas e limites do período em horário local; o fim é
+        exclusivo.
       </p>
       <form onSubmit={apply} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-1">
@@ -153,7 +154,7 @@ export function AuditLogs() {
           </select>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor="audit-from">Início inclusivo (UTC)</label>
+          <label htmlFor="audit-from">Início inclusivo</label>
           <input
             id="audit-from"
             type="date"
@@ -163,7 +164,7 @@ export function AuditLogs() {
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor="audit-to">Fim exclusivo (UTC)</label>
+          <label htmlFor="audit-to">Fim exclusivo</label>
           <input
             id="audit-to"
             type="date"
@@ -198,7 +199,7 @@ export function AuditLogs() {
                 {AUDIT_ACTION_LABELS[event.action]}
               </h2>
               <time dateTime={event.createdAt}>
-                {dateFormatter.format(new Date(event.createdAt))} UTC
+                {dateFormatter.format(new Date(event.createdAt))}
               </time>
               <p className="text-sm">
                 Administrador responsável: <span>{event.actorName}</span>
