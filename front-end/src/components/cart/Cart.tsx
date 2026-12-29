@@ -5,7 +5,7 @@ import { formatCurrency } from '../../shared/utils/currency';
 import { Button } from '../button/Button';
 import { CartItem } from '../cartItem/CartItem';
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../../components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toast } from 'sonner';
