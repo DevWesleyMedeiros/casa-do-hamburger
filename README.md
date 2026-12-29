@@ -18,6 +18,71 @@ evidências e limites de cada entrega.
 
 O Casa do Hamburguer é uma aplicação fullstack moderna que simula um ecossistema completo de hamburgueria online. Desenvolvida com foco em boas práticas de mercado, cobre desde a interface do usuário até a persistência de dados, implementando fluxos reais de e-commerce com segurança, performance e escalabilidade.
 
+### 🤖 Mentor de IA para estudos
+
+A Casa do Hambúrguer inclui um mentor de estudos em `mentor/`, criado para ajudar
+a explorar a arquitetura, entender decisões técnicas e usar o projeto como referência
+para outros sistemas. O mentor usa o modelo de IA do ambiente em que é aberto,
+sem servidor ou chave de API próprios.
+
+#### O que o mentor oferece
+
+- Explicações de código e fundamentos de React, TypeScript, Express, Prisma e PostgreSQL, com exemplos do projeto.
+- Leitura de requisitos e ADRs, comparação entre documentação, código e testes e consulta ao glossário.
+- Diagramas Mermaid de fluxos, estados e relações do banco de dados.
+- Trilhas de estudo, quizzes e simulações de entrevista com uma pergunta por vez.
+- Planejamento de funcionalidades e comparação de padrões para outros projetos, inclusive com Next.js.
+- Orientação sobre revisão e pesquisa pontual na web, conforme os limites do ambiente e do repositório.
+
+#### Como usar
+
+Abra a raiz do repositório no seu assistente de IA e envie:
+
+```text
+Leia mentor/MENTOR.md e siga as instruções. Mentor, me apresente o projeto.
+```
+
+Essa forma explícita funciona em ambientes que conseguem ler os arquivos do projeto.
+Para carregamento por arquivos de instruções, Codex, Antigravity e OpenCode podem
+usar `AGENTS.md`. No VS Code com Copilot Chat, o suporte a esse arquivo precisa estar
+ativo. No Claude Code, `CLAUDE.md` importa `AGENTS.md`.
+
+Se precisar configurar esses arquivos, execute na raiz, com Node.js disponível:
+
+```bash
+node mentor/instaler.mjs
+```
+
+O instalador acrescenta blocos marcados a `AGENTS.md` e, quando necessário, a
+`CLAUDE.md`. Revise esses arquivos antes de usar. Para remover os blocos, execute
+`node mentor/instaler.mjs --remover`. A pasta `mentor/` pode ser removida depois
+se você não quiser mais usar o recurso.
+
+#### Exemplos de prompts
+
+```text
+Mentor, por onde começo a estudar o projeto? Já sei o básico de React?.
+Mentor, explique o fluxo do checkout da tela ao banco com um diagrama.
+Mentor, interprete o RF-40 e mostre as evidências no código e nos testes.
+Mentor, faça um quiz sobre transações usando exemplos deste projeto.
+Mentor, quero criar um sistema para uma padaria. O que posso reaproveitar daqui?
+Mentor, compare o catálogo atual com uma possível versão em Next.js, sem alterar arquivos.
+```
+
+#### Como funciona
+
+`mentor/MENTOR.md` define as instruções e direciona cada pedido para uma rotina em
+`mentor/skills/`. A persona em `mentor/persona.md` orienta as explicações pelo método
+Feynman, com analogias e exemplos. A base `mentor/knowledge/` reúne mapas, fluxos,
+glossário e trilha de estudos. Ela é um retrato de um momento do projeto e pode
+ficar desatualizada. O mentor deve conferir os arquivos relevantes e indicar as
+evidências com caminhos e linhas. Requisitos e ADRs descrevem a intenção, enquanto
+o código e os testes ajudam a verificar o comportamento existente.
+
+Para revisar a base após mudanças, peça ao mentor que compare
+`mentor/knowledge/` com o código atual e proponha atualizações. Mais exemplos estão
+em [prompts do mentor](mentor/docs/prompts.md).
+
 ### Status atual — **Versão 2.0**
 
 ✅ **Autenticação e autorização** completa com múltiplos provedores

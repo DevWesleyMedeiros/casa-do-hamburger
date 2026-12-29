@@ -11,6 +11,7 @@
 - [ ] Chore (config, dependências, nomenclatura)
 
 ## Regras de negócio referenciadas
+
 <!-- RF-XX, RN-XXX-XX, RNF-XX impactados. Se nenhum, justifique por quê. -->
 
 ## Checklist
@@ -19,8 +20,9 @@
 - [ ] Se mudou uma decisão arquitetural relevante, foi criado um ADR em `docs/architecture/adr/`
 - [ ] Testes (unit e/ou integração) cobrindo a mudança foram adicionados/atualizados
 - [ ] Nenhuma regra 🟢 existente foi quebrada
-- [ ] Rodei o agente de code review (`.claude/agents`) e tratei os apontamentos antes de pedir revisão humana
+- [ ] Rodei o agente de code review (`./agents/code-review`) e tratei os apontamentos antes de pedir revisão humana
 - [ ] Lint e build passam sem warning novo
 
 ## Como testar
+
 <!-- Passos manuais, se aplicável — ex.: "logar como ADMIN, criar produto com imagem inválida, confirmar 400" -->
