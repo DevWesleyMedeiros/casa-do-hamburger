@@ -1,4 +1,4 @@
-# Pendências e divergências (cfc618c). Reconfirme antes de agir.
+# Pendências e divergências (cfc618c). Reconfirme antes de agir
 
 ## Ainda por iniciar ou completar
 
@@ -21,10 +21,7 @@
 
 Lista divergências encontradas no projeto com a regra de negócio. Por exemplo, implementações não concluídas, mas listadas no documento de requisitos com finalizadas (flag verde).
 
-1. RF-29 (esvaziar carrinho) está 🟢, mas não achei rota para isso; o carrinho só é limpo no checkout.
-2. README cita compressão gzip; não há dependência nem uso de `compression` em `app.ts`.
-3. README cita deploy Vercel + Render; comentários de `app.ts` citam Railway.
-4. README lista "testes E2E (Playwright)" como futuro, mas já existe `front-end/e2e/`.
-5. Reset usa bcrypt com custo 10; o comentário cita 12 em produção.
-6. `.env.example` usa o Project ID `hambuguer`: conferir no console do Firebase se é o ID real.
-7. `.github/PULL_REQUEST_TEMPLATE.md` e AGENTS.md citam agentes em `.claude/` e `.codex/`, ausentes no repositório público.
+Se o usuário pedir por divergências encontradas no projeto, o agente irá acionar sua skill correspondete e irá adiconar aqui nessa listagem no documento pendencias.md para posteriormente o usuário ajustá-las
+
+1. README cita compressão gzip; não há dependência nem uso de `compression` em `app.ts`.
+2. `.env.example` usa o Project ID `hambuguer`: conferir no console do Firebase se é o ID real.
