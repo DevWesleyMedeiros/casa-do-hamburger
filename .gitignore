@@ -19,7 +19,7 @@ node_modules
 __pycache__/
 *.py[cod]
 *.log
-
+*.txt
 firebase-debug.log
 firebase-error.log
 desktop.ini
