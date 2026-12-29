@@ -1,0 +1,12 @@
+# Modelos de pedido
+- Mentor, explique `back-end/src/repositories/userLock.ts` como se eu nunca tivesse visto um lock.
+- Mentor, interprete o RF-40 e mostre onde ele está no código e nos testes.
+- Mentor, desenhe o fluxo de dados do checkout, da tela ao banco.
+- Mentor, o que acontece se dois admins mudarem o mesmo pedido ao mesmo tempo?
+- Mentor, planeje a edição de produto (RF-19) sem escrever código ainda.
+- Mentor, faça um quiz sobre autenticação deste projeto.
+- Mentor, por onde começo a estudar este projeto? Já sei o básico de React.
+- Mentor, revise comigo transações e locks usando o projeto.
+- Mentor, quero criar um sistema para uma padaria. O que reaproveito daqui?
+- Mentor, como o catálogo ficaria em Next.js? Só compare, não altere o código.
+- Mentor, sugira uma melhoria de segurança no algoritmo de senha e hashamento dela no banco de dados
